@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   title: "FR3ON — THE ETERNAL EMPIRE",
   description:
     "FR3ON — Software Developer & Project Builder. Building web & Discord applications with practical solutions that turn ideas into working products.",
+  verification: {
+    google: "DMCHiQLLMw5B6GDE_bY8nWXA0E0o8fhaymkhDSv6IqA",
+  },
   applicationName: "FR3ON",
   keywords: [
     "FR3ON",
