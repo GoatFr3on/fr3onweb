@@ -1,0 +1,27 @@
+{
+  "name": "FR3ON — The Eternal Empire",
+  "short_name": "FR3ON",
+  "description": "FR3ON — Software Developer & Project Builder. Building web & Discord applications with practical solutions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10100E",
+  "theme_color": "#10100E",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

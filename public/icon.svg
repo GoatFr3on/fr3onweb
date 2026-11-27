@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4D9C1"/>
+      <stop offset="45%" stop-color="#C6A46A"/>
+      <stop offset="100%" stop-color="#8D6C38"/>
+    </linearGradient>
+    <radialGradient id="obsidianGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#24221E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#10100E" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="48" fill="#10100E"/>
+  <rect x="24" y="24" width="464" height="464" rx="28" fill="url(#obsidianGlow)" stroke="url(#goldGrad)" stroke-width="6"/>
+  <rect x="44" y="44" width="424" height="424" rx="18" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" stroke-opacity="0.45"/>
+
+  <!-- Sacred Ankh Emblem of FR3ON -->
+  <path d="M 256 105 C 212 105 178 143 178 190 C 178 237 216 266 256 296 C 296 266 334 237 334 190 C 334 143 300 105 256 105 Z M 256 139 C 280 139 299 162 299 190 C 299 218 276 242 256 261 C 236 242 213 218 213 190 C 213 162 232 139 256 139 Z" fill="url(#goldGrad)"/>
+  <rect x="148" y="283" width="216" height="30" rx="4" fill="url(#goldGrad)"/>
+  <rect x="240" y="308" width="32" height="126" rx="4" fill="url(#goldGrad)"/>
+</svg>
