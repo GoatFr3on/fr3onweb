@@ -48,20 +48,45 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || introState === "opening") return
+
+    const navigatorInfo = navigator as Navigator & {
+      deviceMemory?: number
+      connection?: { saveData?: boolean; effectiveType?: string }
+    }
+    const deviceMemory = navigatorInfo.deviceMemory ?? 8
+    const cpuCores = navigator.hardwareConcurrency || 8
+    const veryLowPower =
+      deviceMemory <= 2 || cpuCores <= 2
+    const lowPower = deviceMemory <= 4 || cpuCores <= 4
+    const reducedData =
+      navigatorInfo.connection?.saveData ||
+      navigatorInfo.connection?.effectiveType === "slow-2g" ||
+      navigatorInfo.connection?.effectiveType === "2g"
 
     const chooseVideo = () => {
+      if (veryLowPower || reducedData) {
+        if (video.dataset.activeSource !== "static") {
+          video.pause()
+          video.removeAttribute("src")
+          video.dataset.activeSource = "static"
+          video.load()
+        }
+        return
+      }
+
       const width = window.innerWidth
-      const source = width <= 700
+      const source = width <= 767
         ? "/fr3on_mobile.mp4"
-        : width <= 1100
+        : width <= 1366 || lowPower
           ? "/fr3on_tablet.mp4"
           : "/fr3on.mp4"
-      if (video.dataset.activeSource === source) return
 
-      video.dataset.activeSource = source
-      video.src = source
-      video.load()
+      if (video.dataset.activeSource !== source) {
+        video.dataset.activeSource = source
+        video.src = source
+        video.load()
+      }
       void video.play().catch(() => undefined)
     }
 
@@ -82,16 +107,10 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
       window.removeEventListener("resize", scheduleVideoChoice)
       window.removeEventListener("orientationchange", scheduleVideoChoice)
     }
-  }, [])
+  }, [introState])
 
   useEffect(() => {
     imperialAudio.init()
-    const sync = () => {
-      setIsPlaying(imperialAudio.isPlaying)
-      setAutoplayBlocked(imperialAudio.autoplayBlocked)
-    }
-    const unsubscribe = imperialAudio.subscribe(sync)
-    sync()
 
     const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
     const lowPower =
@@ -129,14 +148,22 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
       audioTimer = null
     }
     const startAudioUpdates = () => {
-      if (audioTimer !== null || document.hidden) return
+      if (audioTimer !== null || document.hidden || !imperialAudio.isPlaying) return
       updateAudio()
-      audioTimer = window.setInterval(updateAudio, lowPower ? 125 : 42)
+      audioTimer = window.setInterval(updateAudio, lowPower ? 180 : 42)
     }
     const syncAudioVisibility = () => {
       if (document.hidden) stopAudioUpdates()
       else startAudioUpdates()
     }
+    const sync = () => {
+      setIsPlaying(imperialAudio.isPlaying)
+      setAutoplayBlocked(imperialAudio.autoplayBlocked)
+      if (imperialAudio.isPlaying) startAudioUpdates()
+      else stopAudioUpdates()
+    }
+    const unsubscribe = imperialAudio.subscribe(sync)
+    sync()
     startAudioUpdates()
     document.addEventListener("visibilitychange", syncAudioVisibility)
 
@@ -172,8 +199,7 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
       <div className="imperial-backdrop absolute inset-0" aria-hidden="true">
         <video
           ref={videoRef}
-          className="imperial-backdrop-video absolute inset-0 h-full w-full object-cover"
-          autoPlay
+          className="imperial-backdrop-video"
           muted
           loop
           playsInline

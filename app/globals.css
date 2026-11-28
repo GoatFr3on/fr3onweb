@@ -113,12 +113,15 @@ body.copy-protected, body.copy-protected * {
   --music-energy: 0;
 }
 
-.imperial-backdrop { z-index: -2; overflow: hidden; background: #09060f url("/images/empire/kriol-nebula.webp") center / cover no-repeat; }
+.imperial-backdrop { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; overflow: hidden; background: #09060f url("/images/empire/kriol-nebula.webp") center / cover no-repeat; }
 .imperial-backdrop-video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-width: none;
+  object-fit: cover !important;
   object-position: 50% 50%;
   filter: saturate(var(--music-saturation, 1.04)) brightness(var(--music-brightness, .68));
   animation: imperial-scene-drift 34s ease-in-out infinite alternate;
@@ -393,7 +396,7 @@ body.copy-protected, body.copy-protected * {
 @keyframes imperial-destination-arrive { from { opacity: 0; transform: translateX(13px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes imperial-door-left { 0%, 76% { transform: translateX(0); } 100% { transform: translateX(-101%); } }
 @keyframes imperial-door-right { 0%, 76% { transform: translateX(0); } 100% { transform: translateX(101%); } }
-@keyframes imperial-intro-mark { 0% { opacity: 0; filter: blur(12px); transform: translate(-50%, -46%) scale(.92); } 14%, 78% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; filter: blur(4px); transform: translate(-50%, -53%) scale(1.05); } }
+@keyframes imperial-intro-mark { 0% { opacity: 0; transform: translate(-50%, -46%) scale(.92); } 14%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -53%) scale(1.05); } }
 @keyframes imperial-portal-orbit { to { transform: rotate(360deg); } }
 @keyframes imperial-portal-pulse { 0%, 100% { transform: scale(.96); box-shadow: 0 0 20px rgba(178, 85, 237, .45), inset 0 0 18px rgba(198, 118, 255, .22), 0 0 0 8px rgba(151, 80, 194, .07); } 50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(178, 85, 237, .72), inset 0 0 28px rgba(198, 118, 255, .37), 0 0 0 13px rgba(151, 80, 194, .1); } }
 @keyframes imperial-orbit-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
@@ -445,6 +448,22 @@ body.copy-protected, body.copy-protected * {
   .imperial-map { right: 2.5vw; width: 260px; }
   .imperial-wordmark { font-size: clamp(72px, 9vw, 112px); }
 }
+@media (max-width: 1100px), (pointer: coarse) {
+  .imperial-header, .imperial-player, .imperial-destination { backdrop-filter: none; }
+  .imperial-stars i { animation: none; opacity: .3; box-shadow: none; }
+  .imperial-aurora { display: none; }
+  .imperial-vignette { box-shadow: none; }
+  .imperial-portal, .imperial-portal::before { animation: none; }
+  .imperial-intro-door { background-image: none; box-shadow: none; }
+  .imperial-backdrop-video { animation: none; filter: none; will-change: auto; }
+  .section-modal-body { backdrop-filter: none; animation-name: section-content-in-light; }
+  .section-modal-body.is-closing { animation-name: section-content-out-light; }
+  .realm-stagger > .realm-card { animation-name: realm-card-in-light; filter: none; }
+  .realm-stagger .realm-card::after { display: none; }
+}
+@keyframes section-content-in-light { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes section-content-out-light { to { opacity: 0; transform: translateY(8px) scale(.99); } }
+@keyframes realm-card-in-light { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 900px) {
   .imperial-mobile-toggle { width: 42px; height: 42px; justify-content: center; padding: 0; }
   .imperial-mobile-toggle > span:last-child { display: none; }
@@ -464,7 +483,7 @@ body.copy-protected, body.copy-protected * {
   .imperial-mark svg { width: 34px; height: 34px; }
   .imperial-brand > span:last-child > span:first-child { font-size: 18px; }
   .imperial-brand > span:last-child > span:last-child { font-size: 7px; }
-  .imperial-backdrop-video { object-fit: cover; object-position: center; animation: none; filter: none; }
+  .imperial-backdrop-video { object-position: center; animation: none; filter: none; }
   .imperial-color-grade { background: linear-gradient(90deg, rgba(5, 3, 14, .42), rgba(5, 3, 14, .12) 76%), linear-gradient(0deg, rgba(6, 4, 15, .72), transparent 45%, rgba(6, 4, 15, .24)); }
   .imperial-stars i:nth-child(n + 13) { display: none; }
   .imperial-aurora { animation: none; mix-blend-mode: normal; opacity: .48; }
@@ -508,7 +527,7 @@ body.copy-protected, body.copy-protected * {
   .section-modal-body.is-closing { animation-duration: .18s; }
   .realm-stagger > .realm-card { animation-duration: .28s; filter: none; }
   .realm-stagger .realm-card::after { display: none; }
-  @keyframes imperial-copy-mobile { from { opacity: 0; filter: blur(8px); transform: translateY(10px); } to { opacity: 1; filter: blur(0); transform: translateY(0); } }
+  @keyframes imperial-copy-mobile { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 }
 @media (max-width: 380px) {
   .imperial-map nav { gap: 6px; padding-right: 9px; padding-left: 9px; }
