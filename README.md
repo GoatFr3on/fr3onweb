@@ -1,6 +1,6 @@
 # Fr3on Portfolio
 
-The official portfolio of Fr3on, an Egypt-based software developer and project builder. The site presents selected work in a cinematic, snowbound gothic visual style.
+The official portfolio of Fr3on, an Egypt-based software developer and project builder. The site presents selected work in a cinematic, Egyptian-inspired visual style.
 
 ## Featured work
 
@@ -20,7 +20,7 @@ The official portfolio of Fr3on, an Egypt-based software developer and project b
 
 Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Lucide icons, and the Web Audio API for soundtrack analysis and visual effects.
 
-The home page uses responsive lightweight SVG artwork for its cinematic background, a soundtrack at `public/phonkegypt.mp3`, and local project artwork in `public/images/empire/`. Separate desktop and portrait scenes keep mobile rendering light. Browsers can block audible autoplay; the site attempts playback on entry and starts it on the visitor's first interaction if required.
+The home page uses a background video, a soundtrack at `public/phonkegypt.mp3`, and local project artwork in `public/images/empire/`. Browsers can block audible autoplay; the site attempts playback on entry and starts it on the visitor's first interaction if required.
 
 ## Local development
 
@@ -38,3 +38,4 @@ Open `http://localhost:3003` on the computer. A phone on the same local network 
 - Discord community: <https://discord.gg/tUhrNaGPCK>
 - Alza Bot: <https://alzabot.is-a.dev/>
 - Kriol Bot: <https://kriolbot.pntr.dev/>
+
