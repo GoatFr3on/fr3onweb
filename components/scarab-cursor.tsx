@@ -84,7 +84,9 @@ export function ScarabCursor() {
   return (
     <div className="scarab-cursor-layer" aria-hidden="true">
       <div ref={haloRef} className="scarab-cursor-halo" />
-      <div ref={cursorRef} className="scarab-cursor-glyph">☥</div>
+      <div ref={cursorRef} className="scarab-cursor-glyph">
+        <span className="scarab-cursor-symbol">☥</span>
+      </div>
     </div>
   )
 }

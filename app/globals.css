@@ -544,12 +544,13 @@ body.copy-protected, body.copy-protected * {
 /* Ankh pointer and sound-reactive aura. Touch screens keep their native cursor. */
 :root { --music-bass: 0; --music-energy: 0; --music-cursor-glow: 12px; --music-logo-alpha: .1; }
 .scarab-cursor-layer { position: fixed; z-index: 9999; inset: 0; overflow: hidden; pointer-events: none; }
-.scarab-cursor-halo, .scarab-cursor-glyph { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity .18s ease, filter .25s ease, scale .2s ease; will-change: transform; }
-.scarab-cursor-halo { width: 40px; height: 40px; border: 1px solid rgba(222, 181, 255, .7); border-radius: 50%; background: radial-gradient(circle, rgba(179, 105, 232, .16), transparent 70%); box-shadow: 0 0 var(--music-cursor-glow, 12px) rgba(175, 97, 242, .4); transition: transform .07s ease-out, opacity .18s ease; }
-.scarab-cursor-glyph { color: #f3c675; font: 30px/1 Georgia, serif; text-shadow: 0 0 7px #e9b563, 0 0 17px rgba(170, 79, 232, .75); }
+.scarab-cursor-halo, .scarab-cursor-glyph { position: absolute; top: 0; left: 0; opacity: 0; will-change: transform; }
+.scarab-cursor-halo { width: 44px; height: 44px; border: 1px solid rgba(222, 181, 255, .7); border-radius: 50%; background: radial-gradient(circle, rgba(179, 105, 232, .16), transparent 70%); box-shadow: 0 0 var(--music-cursor-glow, 12px) rgba(175, 97, 242, .4); transition: opacity .18s ease; }
+.scarab-cursor-glyph { display: grid; width: 44px; height: 44px; place-items: center; color: #f3c675; transition: opacity .18s ease; }
+.scarab-cursor-symbol { display: block; transform-origin: center; color: inherit; font: 27px/1 Georgia, serif; text-shadow: 0 0 6px #e9b563, 0 0 13px rgba(170, 79, 232, .75); transition: transform .18s ease, color .18s ease, filter .18s ease; }
 .scarab-cursor-halo.is-visible, .scarab-cursor-glyph.is-visible { opacity: 1; }
-.scarab-cursor-glyph.is-hovering { color: #fff0c3; filter: drop-shadow(0 0 8px #bd70ff); scale: 1.18; }
-.scarab-cursor-glyph.is-pressed { scale: .78; }
+.scarab-cursor-glyph.is-hovering .scarab-cursor-symbol { color: #fff0c3; filter: drop-shadow(0 0 6px #bd70ff); transform: scale(1.04); }
+.scarab-cursor-glyph.is-pressed .scarab-cursor-symbol { transform: scale(.9); }
 @media (pointer: coarse) {
   .scarab-cursor-layer { display: none; }
   html.realm-cursor .scarab-cursor-layer { display: block; }
