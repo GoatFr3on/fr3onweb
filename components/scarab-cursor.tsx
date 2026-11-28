@@ -9,9 +9,7 @@ export function ScarabCursor() {
   const haloRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    const finePointer = window.matchMedia("(any-pointer: fine)").matches
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!finePointer || reducedMotion) return
+    if (!window.matchMedia("(any-pointer: fine)").matches) return
 
     const cursor = cursorRef.current
     const halo = haloRef.current
@@ -19,38 +17,55 @@ export function ScarabCursor() {
 
     const root = document.documentElement
     let enabled = false
+    let frame = 0
+    let x = 0
+    let y = 0
 
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return
-      if (!enabled) {
-        root.classList.add("realm-cursor")
-        enabled = true
-      }
+    const leave = () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      frame = 0
+      cursor.style.opacity = "0"
+      halo.style.opacity = "0"
+      cursor.classList.remove("is-visible", "is-hovering", "is-pressed")
+      halo.classList.remove("is-visible")
+      root.classList.remove("realm-cursor")
+      enabled = false
+    }
 
-      const position = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`
-      cursor.style.transform = position
-      halo.style.transform = position
+    const draw = () => {
+      frame = 0
+      const haloPosition = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
+      const glyphPosition = `translate3d(${x}px, ${y}px, 0) translate(-4px, -4px)`
+      cursor.style.transform = glyphPosition
+      halo.style.transform = haloPosition
       cursor.style.opacity = "1"
       halo.style.opacity = "1"
       cursor.classList.add("is-visible")
       halo.classList.add("is-visible")
 
-      const target = document.elementFromPoint(event.clientX, event.clientY)
+      const target = document.elementFromPoint(x, y)
       cursor.classList.toggle("is-hovering", Boolean(target?.closest("button, a, input, [role='button'], .interactive")))
+    }
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        if (enabled) leave()
+        return
+      }
+
+      x = event.clientX
+      y = event.clientY
+      if (!enabled) {
+        root.classList.add("realm-cursor")
+        enabled = true
+      }
+      if (!frame) frame = window.requestAnimationFrame(draw)
     }
 
     const down = (event: PointerEvent) => {
       if (event.pointerType === "mouse") cursor.classList.add("is-pressed")
     }
     const up = () => cursor.classList.remove("is-pressed")
-    const leave = () => {
-      cursor.style.opacity = "0"
-      halo.style.opacity = "0"
-      cursor.classList.remove("is-visible")
-      halo.classList.remove("is-visible")
-      root.classList.remove("realm-cursor")
-      enabled = false
-    }
 
     window.addEventListener("pointermove", move, { passive: true })
     window.addEventListener("pointerdown", down, { passive: true })
@@ -72,7 +87,7 @@ export function ScarabCursor() {
     <div className="scarab-cursor-layer" aria-hidden="true">
       <div ref={haloRef} className="scarab-cursor-halo" />
       <div ref={cursorRef} className="scarab-cursor-glyph">
-        <Sword className="scarab-cursor-sword" strokeWidth={1.75} />
+        <Sword className="scarab-cursor-sword" size={34} strokeWidth={1.5} aria-hidden="true" />
       </div>
     </div>
   )

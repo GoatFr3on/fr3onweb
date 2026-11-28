@@ -25,7 +25,7 @@ export const FR3ON_IDENTITY = {
   location: "Egypt",
   status: "Open to Work",
   focus: "Web & Discord",
-  avatar: "/images/empire/fr3on-portrait.webp",
+  avatar: "/images/empire/fr3on-avatar.webp",
 
   typingLines: [
     "TURNING IDEAS INTO REAL PROJECTS",

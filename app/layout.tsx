@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Cinzel, Inter, JetBrains_Mono } from "next/font/google"
 import { FR3ON_IDENTITY, VERIFIED_PROJECTS } from "@/lib/portfolio-data"
 import "./globals.css"
+import "./citadel.css"
 
 const siteTitle = "Fr3on | Software Developer & Project Builder"
 const siteDescription =
@@ -64,10 +65,10 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/images/empire/kriol-nebula.webp",
-        width: 1672,
-        height: 941,
-        alt: "Fr3on portfolio artwork: a crowned K above a violet nebula",
+        url: "/images/empire/citadel-social.webp",
+        width: 1200,
+        height: 630,
+        alt: "Fr3on portfolio in a dark, snowbound citadel",
       },
     ],
   },
@@ -75,20 +76,21 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/images/empire/kriol-nebula.webp"],
+    images: ["/images/empire/citadel-social.webp"],
   },
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-32.png?v=fr3on-profile", type: "image/png", sizes: "32x32" },
+      { url: "/icon-192.png?v=fr3on-profile", type: "image/png", sizes: "192x192" },
       { url: "/favicon.ico", sizes: "any" },
     ],
-    shortcut: "/icon.svg",
+    shortcut: "/icon-32.png?v=fr3on-profile",
     apple: "/apple-icon.png",
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09060f",
+  themeColor: "#080a10",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -106,7 +108,7 @@ export default function RootLayout({
       className={`dark scroll-smooth ${cinzel.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="copy-protected bg-[#09060f] text-[#f3e4c9] antialiased selection:bg-[#C6A46A]/30 selection:text-[#F4ECD9]">
+      <body className="copy-protected bg-[#080a10] text-[#e7eaf1] antialiased selection:bg-[#C6A46A]/30 selection:text-[#F4ECD9]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

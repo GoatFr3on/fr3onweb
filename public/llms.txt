@@ -33,4 +33,3 @@ Fr3on builds web applications and Discord software, with a focus on practical, r
 - The homepage is a single-page portfolio with an Egyptian-inspired visual theme.
 - The background video and soundtrack are presentation media; the soundtrack attempts to autoplay, subject to browser audio policies.
 - Google Search Console verification is maintained in the page metadata.
-

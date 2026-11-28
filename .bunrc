@@ -1,8 +1,0 @@
-{
-  "install": {
-    "exact": true
-  },
-  "test": {
-    "preload": ["./test/setup.ts"]
-  }
-}
