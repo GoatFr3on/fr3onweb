@@ -151,14 +151,12 @@ body.copy-protected, body.copy-protected * {
   .section-modal-body { animation-duration: .28s; }
   .section-modal-body.is-closing { animation-duration: .18s; }
 }
-/* Sword pointer and sound-reactive aura. Touch screens keep their native cursor. */
-:root { --music-bass: 0; --music-energy: 0; --music-cursor-glow: 12px; --music-logo-alpha: .1; }
+/* Sword pointer. Touch screens keep their native cursor. */
+:root { --music-bass: 0; --music-energy: 0; --music-logo-alpha: .1; }
 .scarab-cursor-layer { position: fixed; z-index: 9999; inset: 0; overflow: hidden; pointer-events: none; }
-.scarab-cursor-halo, .scarab-cursor-glyph { position: absolute; top: 0; left: 0; opacity: 0; will-change: transform; }
-.scarab-cursor-halo { width: 44px; height: 44px; border: 1px solid rgba(233, 237, 244, .55); border-radius: 50%; background: radial-gradient(circle, rgba(237, 48, 71, .18), transparent 70%); box-shadow: 0 0 var(--music-cursor-glow, 12px) rgba(237, 48, 71, .45); transition: opacity .18s ease; }
-.scarab-cursor-glyph { display: grid; width: 44px; height: 44px; place-items: start; color: #e9edf4; transition: opacity .18s ease; }
+.scarab-cursor-glyph { position: absolute; top: 0; left: 0; display: grid; width: 44px; height: 44px; place-items: start; color: #e9edf4; opacity: 0; will-change: transform; transition: opacity .18s ease; }
 .scarab-cursor-sword { display: block; width: 34px; height: 34px; transform-origin: top left; color: inherit; filter: drop-shadow(0 0 4px rgba(237, 48, 71, .9)) drop-shadow(0 0 10px rgba(233, 237, 244, .25)); transition: transform .18s ease, color .18s ease, filter .18s ease; }
-.scarab-cursor-halo.is-visible, .scarab-cursor-glyph.is-visible { opacity: 1; }
+.scarab-cursor-glyph.is-visible { opacity: 1; }
 .scarab-cursor-glyph.is-hovering .scarab-cursor-sword { color: #ff6b7a; filter: drop-shadow(0 0 6px #ed3047) drop-shadow(0 0 14px rgba(237, 48, 71, .65)); transform: scale(1.06); }
 .scarab-cursor-glyph.is-pressed .scarab-cursor-sword { transform: scale(.92); }
 @media (pointer: coarse) {
