@@ -44,6 +44,45 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
   const [autoplayBlocked, setAutoplayBlocked] = useState(false)
   const [introState, setIntroState] = useState<"opening" | "closing" | "closed">("opening")
   const screenRef = useRef<HTMLElement | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    const chooseVideo = () => {
+      const width = window.innerWidth
+      const source = width <= 700
+        ? "/fr3on_mobile.mp4"
+        : width <= 1100
+          ? "/fr3on_tablet.mp4"
+          : "/fr3on.mp4"
+      if (video.dataset.activeSource === source) return
+
+      video.dataset.activeSource = source
+      video.src = source
+      video.load()
+      void video.play().catch(() => undefined)
+    }
+
+    let frame = 0
+    const scheduleVideoChoice = () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        chooseVideo()
+      })
+    }
+
+    chooseVideo()
+    window.addEventListener("resize", scheduleVideoChoice, { passive: true })
+    window.addEventListener("orientationchange", scheduleVideoChoice, { passive: true })
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      window.removeEventListener("resize", scheduleVideoChoice)
+      window.removeEventListener("orientationchange", scheduleVideoChoice)
+    }
+  }, [])
 
   useEffect(() => {
     imperialAudio.init()
@@ -92,7 +131,7 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
     const startAudioUpdates = () => {
       if (audioTimer !== null || document.hidden) return
       updateAudio()
-      audioTimer = window.setInterval(updateAudio, lowPower ? 80 : 42)
+      audioTimer = window.setInterval(updateAudio, lowPower ? 125 : 42)
     }
     const syncAudioVisibility = () => {
       if (document.hidden) stopAudioUpdates()
@@ -101,19 +140,8 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
     startAudioUpdates()
     document.addEventListener("visibilitychange", syncAudioVisibility)
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reducedMotion) {
-      setIntroState("closed")
-      return () => {
-        unsubscribe()
-        stopAudioUpdates()
-        document.removeEventListener("visibilitychange", syncAudioVisibility)
-        screenElement?.classList.remove("is-low-power")
-      }
-    }
-
-    const closeTimer = window.setTimeout(() => setIntroState("closing"), lowPower ? 850 : 1500)
-    const finishTimer = window.setTimeout(() => setIntroState("closed"), lowPower ? 1450 : 2150)
+    const closeTimer = window.setTimeout(() => setIntroState("closing"), 4000)
+    const finishTimer = window.setTimeout(() => setIntroState("closed"), 4700)
     return () => {
       unsubscribe()
       stopAudioUpdates()
@@ -143,17 +171,17 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
     >
       <div className="imperial-backdrop absolute inset-0" aria-hidden="true">
         <video
+          ref={videoRef}
           className="imperial-backdrop-video absolute inset-0 h-full w-full object-cover"
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           poster="/images/empire/kriol-nebula.webp"
           aria-hidden="true"
           disablePictureInPicture
         >
-          <source src="/fr3on.mp4" type="video/mp4" />
         </video>
         <div className="imperial-color-grade absolute inset-0" />
         <div className="imperial-stars absolute inset-0">
@@ -168,7 +196,7 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
       <header className="imperial-header relative z-20 flex h-[78px] shrink-0 items-center justify-between border-b border-[#d59b53]/20 px-5 sm:px-8 xl:px-12">
         <a className="imperial-brand flex items-center gap-3" href="#home" aria-label="FR3ON home">
           <span className="imperial-mark flex h-12 w-12 items-center justify-center overflow-hidden rounded-full">
-            <img src="/images/empire/fr3on-portrait.webp" alt="" className="h-full w-full object-cover" />
+            <img src="/images/empire/fr3on-avatar.webp" alt="" className="h-full w-full object-cover" />
           </span>
           <span className="leading-none">
             <span className="block font-condensed text-[21px] tracking-[0.18em] text-[#f3bd6f]">FR3ON</span>
@@ -261,7 +289,9 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
           <div className="imperial-intro-door imperial-intro-door-left" />
           <div className="imperial-intro-door imperial-intro-door-right" />
           <div className="imperial-intro-center">
-            <div className="imperial-portal"><span>☥</span></div>
+            <div className="imperial-portal" aria-hidden="true">
+              <img src="/images/empire/fr3on-avatar.webp" alt="" />
+            </div>
             <p>THE GATES OF ETERNITY</p>
             <strong>FR3ON</strong>
             <small>THE ETERNAL EMPIRE</small>
