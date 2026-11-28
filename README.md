@@ -1,27 +1,40 @@
-# FR3ON — The Eternal Empire
+# Fr3on Portfolio
 
-A cinematic personal portfolio for Fr3on, built around a cosmic Egyptian visual world, animated destination panels, and the user's own project artwork.
+The official portfolio of Fr3on, an Egypt-based software developer and project builder. The site presents selected work in a cinematic, Egyptian-inspired visual style.
 
-## Highlights
+## Featured work
 
-- Full-screen background video from `public/fr3on.mp4` with a static poster fallback.
-- Local soundtrack from `public/phonkegypt.mp3`, with visual intensity driven by live audio analysis.
-- Animated portal navigation, project panels, star field, audio-reactive glow, custom desktop cursor, and touch-following dust.
-- Project cards for Zavero Studio, Alza Bot, and Kriol Bot using their supplied artwork.
-- Responsive layout and reduced-motion support.
+- **Zavero Studio** — an independent software and digital building studio.
+- **Alza Bot** — a Discord football league and tournament manager.
+- **Kriol Bot** — Discord ticket management for community support teams.
 
-## Run locally
+## Site sections
+
+- **The Palace** — Fr3on's profile, focus, and identity.
+- **The Kingdoms** — selected projects.
+- **The Archives** — languages, frameworks, backend tools, and databases.
+- **The Oracle** — a terminal-style profile summary; it is a visual interface, not a connected AI service.
+- **Zavero Studio** — studio overview and related links.
+
+## Technology
+
+Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Lucide icons, and the Web Audio API for soundtrack analysis and visual effects.
+
+The home page uses a background video, a soundtrack at `public/phonkegypt.mp3`, and local project artwork in `public/images/empire/`. Browsers can block audible autoplay; the site attempts playback on entry and starts it on the visitor's first interaction if required.
+
+## Local development
 
 ```bash
-npm ci
-npm run dev -- --port 3002
+npm install
+npm run dev -- --port 3003 --hostname 0.0.0.0
 ```
 
-Open [http://localhost:3002](http://localhost:3002). To build and run the production version:
+Open `http://localhost:3003` on the computer. A phone on the same local network can use the computer's LAN address with port `3003`.
 
-```bash
-npm run build
-npm run start
-```
+## Links
 
-Browsers may block audible autoplay until the first interaction. The soundtrack control starts playback when that happens.
+- Website: <https://fr3on.dev/>
+- GitHub: <https://github.com/goatfr3on>
+- Discord community: <https://discord.gg/tUhrNaGPCK>
+- Alza Bot: <https://alzabot.is-a.dev/>
+- Kriol Bot: <https://kriolbot.pntr.dev/>

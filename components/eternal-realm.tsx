@@ -25,7 +25,7 @@ const destinations = [
   { id: "palace", label: "THE PALACE", detail: "Meet Fr3on", icon: Landmark },
   { id: "kingdoms", label: "THE KINGDOMS", detail: "Selected projects", icon: Layers3 },
   { id: "archives", label: "THE ARCHIVES", detail: "Skills & experience", icon: BookOpen },
-  { id: "oracle", label: "THE ORACLE", detail: "Ask the oracle", icon: Bot },
+  { id: "oracle", label: "THE ORACLE", detail: "Profile console", icon: Bot },
   { id: "zavero", label: "ZAVERO STUDIO", detail: "Creative studio", icon: Sparkles },
 ]
 
@@ -41,20 +41,30 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
   // Keep the server render and the first browser render identical; audio state
   // is read and synchronized only after hydration in the effect below.
   const [isPlaying, setIsPlaying] = useState(false)
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false)
   const [introState, setIntroState] = useState<"opening" | "closing" | "closed">("opening")
   const screenRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     imperialAudio.init()
-    const sync = () => setIsPlaying(imperialAudio.isPlaying)
+    const sync = () => {
+      setIsPlaying(imperialAudio.isPlaying)
+      setAutoplayBlocked(imperialAudio.autoplayBlocked)
+    }
     const unsubscribe = imperialAudio.subscribe(sync)
     sync()
 
-    let frame = 0
-    const animateAudio = () => {
+    const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
+    const lowPower =
+      window.matchMedia("(pointer: coarse)").matches ||
+      (navigator.hardwareConcurrency || 8) <= 4 ||
+      deviceMemory <= 4
+    const screenElement = screenRef.current
+    const equalizerBars = screenElement?.querySelectorAll<HTMLElement>(".imperial-equalizer i")
+    screenElement?.classList.toggle("is-low-power", lowPower)
+    const updateAudio = () => {
       const bands = imperialAudio.updateAnalysis()
       const screen = screenRef.current
-      const styleTargets = [screen, document.documentElement].filter((target): target is HTMLElement => Boolean(target))
       const audioStyles: [string, string][] = [
         ["--music-bass", bands.bass.toFixed(3)],
         ["--music-energy", bands.overall.toFixed(3)],
@@ -65,34 +75,50 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
         ["--music-violet-alpha", (0.09 + bands.overall * 0.52).toFixed(3)],
         ["--music-blue-alpha", (0.06 + bands.bass * 0.55).toFixed(3)],
         ["--music-logo-alpha", (0.1 + bands.overall * 0.72).toFixed(3)],
-        ["--music-cursor-glow", `${12 + bands.overall * 42}px`],
       ]
-      for (const target of styleTargets) {
-        for (const [name, value] of audioStyles) target.style.setProperty(name, value)
-      }
-      if (screen) {
-        screen.querySelectorAll<HTMLElement>(".imperial-equalizer i").forEach((bar, index) => {
-          const band = [bands.bass, bands.lowMid, bands.mid, bands.high][index % 4]
-          bar.style.setProperty("--audio-bar-height", `${3 + band * 23}px`)
-        })
-      }
-      frame = window.requestAnimationFrame(animateAudio)
+      for (const [name, value] of audioStyles) screen?.style.setProperty(name, value)
+      document.documentElement.style.setProperty("--music-cursor-glow", `${12 + bands.overall * 42}px`)
+      equalizerBars?.forEach((bar, index) => {
+        const band = [bands.bass, bands.lowMid, bands.mid, bands.high][index % 4]
+        bar.style.setProperty("--audio-bar-height", `${3 + band * 23}px`)
+      })
     }
-    frame = window.requestAnimationFrame(animateAudio)
+    let audioTimer: number | null = null
+    const stopAudioUpdates = () => {
+      if (audioTimer === null) return
+      window.clearInterval(audioTimer)
+      audioTimer = null
+    }
+    const startAudioUpdates = () => {
+      if (audioTimer !== null || document.hidden) return
+      updateAudio()
+      audioTimer = window.setInterval(updateAudio, lowPower ? 80 : 42)
+    }
+    const syncAudioVisibility = () => {
+      if (document.hidden) stopAudioUpdates()
+      else startAudioUpdates()
+    }
+    startAudioUpdates()
+    document.addEventListener("visibilitychange", syncAudioVisibility)
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reducedMotion) {
       setIntroState("closed")
       return () => {
         unsubscribe()
-        window.cancelAnimationFrame(frame)
+        stopAudioUpdates()
+        document.removeEventListener("visibilitychange", syncAudioVisibility)
+        screenElement?.classList.remove("is-low-power")
       }
     }
 
-    const closeTimer = window.setTimeout(() => setIntroState("closing"), 2600)
-    const finishTimer = window.setTimeout(() => setIntroState("closed"), 3400)
+    const closeTimer = window.setTimeout(() => setIntroState("closing"), lowPower ? 850 : 1500)
+    const finishTimer = window.setTimeout(() => setIntroState("closed"), lowPower ? 1450 : 2150)
     return () => {
       unsubscribe()
-      window.cancelAnimationFrame(frame)
+      stopAudioUpdates()
+      document.removeEventListener("visibilitychange", syncAudioVisibility)
+      screenElement?.classList.remove("is-low-power")
       window.clearTimeout(closeTimer)
       window.clearTimeout(finishTimer)
     }
@@ -113,7 +139,7 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
   return (
     <main
       ref={screenRef}
-      className="imperial-screen relative isolate flex h-[100svh] min-h-[560px] w-full flex-col overflow-hidden bg-[#08050c] text-[#f8ebd0]"
+      className="imperial-screen relative isolate flex w-full flex-col overflow-hidden bg-[#08050c] text-[#f8ebd0]"
     >
       <div className="imperial-backdrop absolute inset-0" aria-hidden="true">
         <video
@@ -122,7 +148,7 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           poster="/images/empire/kriol-nebula.webp"
           aria-hidden="true"
           disablePictureInPicture
@@ -240,7 +266,16 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
             <strong>FR3ON</strong>
             <small>THE ETERNAL EMPIRE</small>
           </div>
-          <button className="imperial-intro-skip" onClick={skipIntro}>SKIP INTRO <ChevronDown className="h-3.5 w-3.5" /></button>
+          <button
+            className="imperial-intro-skip"
+            onClick={() => {
+              void imperialAudio.play()
+              skipIntro()
+            }}
+          >
+            {autoplayBlocked ? "TAP TO ENTER · ENABLE SOUND" : "SKIP INTRO"}
+            <ChevronDown className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
     </main>

@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next"
 import { Cinzel, Inter, JetBrains_Mono } from "next/font/google"
+import { FR3ON_IDENTITY, VERIFIED_PROJECTS } from "@/lib/portfolio-data"
 import "./globals.css"
+
+const siteTitle = "Fr3on | Software Developer & Project Builder"
+const siteDescription =
+  "The official portfolio of Fr3on, an Egypt-based software developer building web experiences and Discord applications, including Zavero Studio, Alza Bot, and Kriol Bot."
+const siteUrl = "https://fr3on.dev"
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -24,46 +30,51 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://fr3on.dev"),
-  title: "FR3ON — THE ETERNAL EMPIRE",
-  description:
-    "FR3ON — Software Developer & Project Builder. Building web & Discord applications with practical solutions that turn ideas into working products.",
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  manifest: "/manifest.json",
   verification: {
+    // Keep this tag in the document head for Google Search Console ownership.
     google: "DMCHiQLLMw5B6GDE_bY8nWXA0E0o8fhaymkhDSv6IqA",
   },
-  applicationName: "FR3ON",
+  applicationName: "Fr3on Portfolio",
   keywords: [
-    "FR3ON",
     "Fr3on",
-    "The Eternal Empire",
+    "software developer Egypt",
+    "web developer portfolio",
+    "Discord applications",
+    "Discord bots",
+    "Next.js",
+    "React",
+    "TypeScript",
     "Zavero Studio",
     "Alza Bot",
-    "Software Developer",
-    "Project Builder",
-    "Web & Discord Applications",
+    "Kriol Bot",
   ],
-  authors: [{ name: "Fr3on" }, { name: "Zavero Studio" }],
+  authors: [{ name: "Fr3on", url: "https://github.com/goatfr3on" }],
   creator: "Fr3on",
+  publisher: "Zavero Studio",
   openGraph: {
     type: "website",
-    siteName: "FR3ON — THE ETERNAL EMPIRE",
-    title: "FR3ON — THE ETERNAL EMPIRE",
-    description:
-      "FR3ON — Software Developer & Project Builder. Turning ideas into real projects.",
+    locale: "en_US",
+    url: "/",
+    siteName: "Fr3on Portfolio",
+    title: siteTitle,
+    description: siteDescription,
     images: [
       {
         url: "/images/empire/kriol-nebula.webp",
         width: 1672,
         height: 941,
-        alt: "FR3ON — The Eternal Empire beneath the crowned K nebula",
+        alt: "Fr3on portfolio artwork: a crowned K above a violet nebula",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "FR3ON — THE ETERNAL EMPIRE",
-    description:
-      "FR3ON — Software Developer & Project Builder. Turning ideas into real projects.",
+    title: siteTitle,
+    description: siteDescription,
     images: ["/images/empire/kriol-nebula.webp"],
   },
   icons: {
@@ -96,6 +107,45 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="copy-protected bg-[#09060f] text-[#f3e4c9] antialiased selection:bg-[#C6A46A]/30 selection:text-[#F4ECD9]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "ProfilePage",
+              name: siteTitle,
+              url: siteUrl,
+              description: siteDescription,
+              mainEntity: {
+                "@type": "Person",
+                name: FR3ON_IDENTITY.name,
+                jobTitle: FR3ON_IDENTITY.title,
+                address: { "@type": "PostalAddress", addressCountry: "EG" },
+                url: siteUrl,
+                sameAs: [
+                  FR3ON_IDENTITY.socials.github,
+                  FR3ON_IDENTITY.socials.discordUser,
+                ],
+                knowsAbout: [
+                  "Web development",
+                  "Discord applications",
+                  "JavaScript",
+                  "TypeScript",
+                  "React",
+                  "Next.js",
+                  "Node.js",
+                ],
+                worksFor: { "@type": "Organization", name: FR3ON_IDENTITY.studio.name },
+                subjectOf: VERIFIED_PROJECTS.map((project) => ({
+                  "@type": "CreativeWork",
+                  name: project.title,
+                  description: project.description,
+                  ...(project.websiteUrl ? { url: project.websiteUrl } : {}),
+                })),
+              },
+            }),
+          }}
+        />
         {children}
       </body>
     </html>

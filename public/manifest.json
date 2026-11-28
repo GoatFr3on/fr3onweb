@@ -1,11 +1,11 @@
 {
-  "name": "FR3ON — The Eternal Empire",
-  "short_name": "FR3ON",
-  "description": "FR3ON — Software Developer & Project Builder. Building web & Discord applications with practical solutions.",
+  "name": "Fr3on | Developer Portfolio",
+  "short_name": "Fr3on",
+  "description": "Fr3on's portfolio of web experiences, Discord applications, technical skills, and Zavero Studio.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#10100E",
-  "theme_color": "#10100E",
+  "background_color": "#09060f",
+  "theme_color": "#09060f",
   "icons": [
     {
       "src": "/icon.svg",

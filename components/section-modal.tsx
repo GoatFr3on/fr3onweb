@@ -13,7 +13,7 @@ const SECTION_TITLES: Record<string, { title: string; subtitle: string }> = {
   palace: { title: "THE PALACE", subtitle: "Who is Fr3on?" },
   kingdoms: { title: "THE KINGDOMS", subtitle: "My Projects" },
   archives: { title: "THE ARCHIVES", subtitle: "Skills & Experience" },
-  oracle: { title: "THE ORACLE", subtitle: "Talk to Fr3on AI" },
+  oracle: { title: "THE ORACLE", subtitle: "Fr3on profile console" },
   zavero: { title: "ZAVERO STUDIO", subtitle: "Our Studio" },
 }
 

@@ -1,31 +1,15 @@
 export default function Loading() {
   return (
     <main
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#10100E] text-[#D2C2A0]"
-      aria-label="Awakening The Eternal Empire"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#09060f] text-[#f3e4c9]"
+      aria-label="Loading Fr3on portfolio"
+      aria-live="polite"
     >
-      <div className="relative flex flex-col items-center">
-        {/* Architectural Basalt & Antique Gold Crest */}
-        <div className="relative h-24 w-24 border border-[#C6A46A]/35 bg-[#24221E]/40 flex items-center justify-center">
-          <div className="absolute -top-[1px] -left-[1px] w-2.5 h-2.5 border-t border-l border-[#C6A46A]" />
-          <div className="absolute -top-[1px] -right-[1px] w-2.5 h-2.5 border-t border-r border-[#C6A46A]" />
-          <div className="absolute -bottom-[1px] -left-[1px] w-2.5 h-2.5 border-b border-l border-[#C6A46A]" />
-          <div className="absolute -bottom-[1px] -right-[1px] w-2.5 h-2.5 border-b border-r border-[#C6A46A]" />
-          <span className="font-serif text-3xl text-[#C6A46A] animate-pulse">☥</span>
-        </div>
-
-        <h1 className="mt-6 font-serif text-xl tracking-[0.35em] text-[#D2C2A0]">
-          FR3ON
-        </h1>
-        <p className="mt-1 text-[10px] tracking-[0.5em] text-[#B99B70] uppercase">
-          The Eternal Empire
-        </p>
-
-        {/* Subtle Stone & Gold Progress Bar */}
-        <div className="mt-6 h-[2px] w-48 overflow-hidden bg-[#24221E] border border-[#C6A46A]/25">
-          <div className="h-full w-full bg-gradient-to-r from-[#6D2922] via-[#C6A46A] to-[#B99B70] animate-[shimmer_2.2s_infinite]" />
-        </div>
-      </div>
+      <span className="mb-4 grid h-12 w-12 place-items-center rounded-full border border-[#bc75e8]/60 text-lg text-[#f3bd6f] shadow-[0_0_24px_rgba(188,117,232,0.25)]">
+        F
+      </span>
+      <p className="font-serif text-sm tracking-[0.32em]">FR3ON</p>
+      <p className="mt-2 text-[9px] tracking-[0.22em] text-[#d9b987]/70">LOADING PORTFOLIO</p>
     </main>
   )
 }

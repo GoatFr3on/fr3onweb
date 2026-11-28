@@ -34,8 +34,9 @@ class ImperialAudioManager {
     try {
       this.audio = new Audio("/phonkegypt.mp3")
       this.audio.loop = true
+      this.audio.autoplay = true
       this.audio.volume = this.volume
-      this.audio.preload = "auto"
+      this.audio.preload = "metadata"
       this.audio.crossOrigin = "anonymous"
 
       this.audio.addEventListener("timeupdate", () => {
@@ -69,36 +70,37 @@ class ImperialAudioManager {
 
       this.isInitialized = true
 
-      // Attempt automatic playback immediately
-      const startPlayback = () => {
+      // Try audible autoplay as soon as the page mounts. Browsers may reject
+      // this until a visitor interacts with the page.
+      const attemptAutoplay = () => {
         if (!this.audio) return
         const p = this.audio.play()
-        if (p !== undefined) {
-          p.then(() => {
-            this.isPlaying = true
-            this.autoplayBlocked = false
-            this.setupWebAudio()
-            this.notify()
-          }).catch(() => {
-            this.autoplayBlocked = true
-            this.isPlaying = false
-            this.notify()
-          })
-        }
+        if (!p) return
+        p.then(() => {
+          this.isPlaying = true
+          this.autoplayBlocked = false
+          this.notify()
+        }).catch(() => {
+          this.autoplayBlocked = true
+          this.isPlaying = false
+          this.notify()
+        })
       }
 
-      startPlayback()
+      attemptAutoplay()
 
-      // In case browser requires user interaction, unlock on the very first gesture anywhere on page
-      const gestureEvents = ["pointerdown", "touchstart", "keydown"]
+      // Keep trying on real user gestures; this also works around browser
+      // autoplay policies on mobile without showing a fake silent playback.
+      const gestureEvents: Array<keyof WindowEventMap> = ["pointerdown", "touchstart", "keydown"]
       const unlockAudio = () => {
-        if (!this.isPlaying) {
-          startPlayback()
-        }
-        gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio))
+        void this.play().then(() => {
+          if (this.isPlaying) {
+            gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio))
+          }
+        })
       }
       gestureEvents.forEach((evt) => {
-        window.addEventListener(evt, unlockAudio, { once: true, passive: true })
+        window.addEventListener(evt, unlockAudio, { passive: true })
       })
     } catch (e) {
       console.warn("[ImperialAudio] Audio init error:", e)
@@ -135,16 +137,20 @@ class ImperialAudioManager {
 
     try {
       this.setupWebAudio()
-      if (this.audioContext && this.audioContext.state === "suspended") {
-        await this.audioContext.resume()
-      }
-      await this.audio.play()
+      // Call both APIs inside the same gesture before awaiting so mobile
+      // browsers retain the gesture permission for audio playback.
+      const resume = this.audioContext?.state === "suspended"
+        ? this.audioContext.resume()
+        : Promise.resolve()
+      const playback = this.audio.play()
+      await Promise.all([resume, playback])
       this.isPlaying = true
       this.autoplayBlocked = false
       this.notify()
     } catch (e) {
       this.autoplayBlocked = true
       console.warn("[ImperialAudio] Autoplay restricted. User gesture required.", e)
+      this.notify()
     }
   }
 

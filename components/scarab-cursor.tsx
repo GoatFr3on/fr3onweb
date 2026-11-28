@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from "react"
 
-/** A fine-pointer ankh cursor. Touch devices keep their native pointer. */
+/** Lightweight custom ankh cursor for desktop mouse pointers. */
 export function ScarabCursor() {
   const cursorRef = useRef<HTMLDivElement | null>(null)
   const haloRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    const finePointer = window.matchMedia("(pointer: fine)").matches
+    const finePointer = window.matchMedia("(any-pointer: fine)").matches
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (!finePointer || reducedMotion) return
 
@@ -16,49 +16,54 @@ export function ScarabCursor() {
     const halo = haloRef.current
     if (!cursor || !halo) return
 
-    document.documentElement.classList.add("realm-cursor")
-    let x = -100
-    let y = -100
-    let hx = -100
-    let hy = -100
-    let frame = 0
+    const root = document.documentElement
+    let enabled = false
 
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return
-      x = event.clientX
-      y = event.clientY
+      if (!enabled) {
+        root.classList.add("realm-cursor")
+        enabled = true
+      }
+
+      const position = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`
+      cursor.style.transform = position
+      halo.style.transform = position
       cursor.style.opacity = "1"
-      cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
-      const target = event.target as HTMLElement | null
+      halo.style.opacity = "1"
+      cursor.classList.add("is-visible")
+      halo.classList.add("is-visible")
+
+      const target = document.elementFromPoint(event.clientX, event.clientY)
       cursor.classList.toggle("is-hovering", Boolean(target?.closest("button, a, input, [role='button'], .interactive")))
     }
-    const down = () => cursor.classList.add("is-pressed")
-    const up = () => cursor.classList.remove("is-pressed")
-    const leave = () => { cursor.style.opacity = "0"; halo.style.opacity = "0" }
-    const enter = () => { halo.style.opacity = "1" }
 
-    const tick = () => {
-      hx += (x - hx) * 0.16
-      hy += (y - hy) * 0.16
-      halo.style.transform = `translate3d(${hx}px, ${hy}px, 0) translate(-50%, -50%)`
-      frame = requestAnimationFrame(tick)
+    const down = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") cursor.classList.add("is-pressed")
+    }
+    const up = () => cursor.classList.remove("is-pressed")
+    const leave = () => {
+      cursor.style.opacity = "0"
+      halo.style.opacity = "0"
+      cursor.classList.remove("is-visible")
+      halo.classList.remove("is-visible")
+      root.classList.remove("realm-cursor")
+      enabled = false
     }
 
     window.addEventListener("pointermove", move, { passive: true })
-    window.addEventListener("pointerdown", down)
-    window.addEventListener("pointerup", up)
-    document.addEventListener("mouseleave", leave)
-    document.addEventListener("mouseenter", enter)
-    frame = requestAnimationFrame(tick)
+    window.addEventListener("pointerdown", down, { passive: true })
+    window.addEventListener("pointerup", up, { passive: true })
+    window.addEventListener("blur", leave)
+    document.documentElement.addEventListener("mouseleave", leave)
 
     return () => {
-      document.documentElement.classList.remove("realm-cursor")
+      root.classList.remove("realm-cursor")
       window.removeEventListener("pointermove", move)
       window.removeEventListener("pointerdown", down)
       window.removeEventListener("pointerup", up)
-      document.removeEventListener("mouseleave", leave)
-      document.removeEventListener("mouseenter", enter)
-      cancelAnimationFrame(frame)
+      window.removeEventListener("blur", leave)
+      document.documentElement.removeEventListener("mouseleave", leave)
     }
   }, [])
 
