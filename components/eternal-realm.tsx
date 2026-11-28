@@ -44,70 +44,6 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
   const [autoplayBlocked, setAutoplayBlocked] = useState(false)
   const [introState, setIntroState] = useState<"opening" | "closing" | "closed">("opening")
   const screenRef = useRef<HTMLElement | null>(null)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video || introState === "opening") return
-
-    const navigatorInfo = navigator as Navigator & {
-      deviceMemory?: number
-      connection?: { saveData?: boolean; effectiveType?: string }
-    }
-    const deviceMemory = navigatorInfo.deviceMemory ?? 8
-    const cpuCores = navigator.hardwareConcurrency || 8
-    const veryLowPower =
-      deviceMemory <= 2 || cpuCores <= 2
-    const lowPower = deviceMemory <= 4 || cpuCores <= 4
-    const reducedData =
-      navigatorInfo.connection?.saveData ||
-      navigatorInfo.connection?.effectiveType === "slow-2g" ||
-      navigatorInfo.connection?.effectiveType === "2g"
-
-    const chooseVideo = () => {
-      if (veryLowPower || reducedData) {
-        if (video.dataset.activeSource !== "static") {
-          video.pause()
-          video.removeAttribute("src")
-          video.dataset.activeSource = "static"
-          video.load()
-        }
-        return
-      }
-
-      const width = window.innerWidth
-      const source = width <= 767
-        ? "/fr3on_mobile.mp4"
-        : width <= 1366 || lowPower
-          ? "/fr3on_tablet.mp4"
-          : "/fr3on.mp4"
-
-      if (video.dataset.activeSource !== source) {
-        video.dataset.activeSource = source
-        video.src = source
-        video.load()
-      }
-      void video.play().catch(() => undefined)
-    }
-
-    let frame = 0
-    const scheduleVideoChoice = () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        chooseVideo()
-      })
-    }
-
-    chooseVideo()
-    window.addEventListener("resize", scheduleVideoChoice, { passive: true })
-    window.addEventListener("orientationchange", scheduleVideoChoice, { passive: true })
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      window.removeEventListener("resize", scheduleVideoChoice)
-      window.removeEventListener("orientationchange", scheduleVideoChoice)
-    }
-  }, [introState])
 
   useEffect(() => {
     imperialAudio.init()
@@ -197,18 +133,18 @@ export function EternalRealm({ onOpenSection }: EternalRealmProps) {
       className="imperial-screen relative isolate flex w-full flex-col overflow-hidden bg-[#08050c] text-[#f8ebd0]"
     >
       <div className="imperial-backdrop absolute inset-0" aria-hidden="true">
-        <video
-          ref={videoRef}
-          className="imperial-backdrop-video"
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster="/images/empire/kriol-nebula.webp"
-          aria-hidden="true"
-          disablePictureInPicture
-        >
-        </video>
+        <picture className="imperial-backdrop-picture">
+          <source media="(max-width: 767px)" srcSet="/images/empire/fr3on-scene-mobile.webp" />
+          <source media="(orientation: portrait) and (max-width: 1366px)" srcSet="/images/empire/fr3on-scene-mobile.webp" />
+          <source media="(max-width: 1366px)" srcSet="/images/empire/fr3on-scene-tablet.webp" />
+          <img
+            className="imperial-backdrop-image"
+            src="/images/empire/fr3on-scene-wide.webp"
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
         <div className="imperial-color-grade absolute inset-0" />
         <div className="imperial-stars absolute inset-0">
           {stars.map((star, i) => (

@@ -20,7 +20,7 @@ The official portfolio of Fr3on, an Egypt-based software developer and project b
 
 Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Lucide icons, and the Web Audio API for soundtrack analysis and visual effects.
 
-The home page uses a background video, a soundtrack at `public/phonkegypt.mp3`, and local project artwork in `public/images/empire/`. Browsers can block audible autoplay; the site attempts playback on entry and starts it on the visitor's first interaction if required.
+The home page uses responsive, optimized WebP artwork for its cinematic background, a soundtrack at `public/phonkegypt.mp3`, and local project artwork in `public/images/empire/`. The background is a single still image selected for desktop, tablet, or phone screens to keep playback smooth on mobile devices. Browsers can block audible autoplay; the site attempts playback on entry and starts it on the visitor's first interaction if required.
 
 ## Local development
 

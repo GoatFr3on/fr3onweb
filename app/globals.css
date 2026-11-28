@@ -113,18 +113,19 @@ body.copy-protected, body.copy-protected * {
   --music-energy: 0;
 }
 
-.imperial-backdrop { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; overflow: hidden; background: #09060f url("/images/empire/kriol-nebula.webp") center / cover no-repeat; }
-.imperial-backdrop-video {
+.imperial-backdrop { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 76% 34%, rgba(100, 49, 145, .34), transparent 46%), linear-gradient(145deg, #0d0a1b, #08050c 62%); }
+.imperial-backdrop-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; }
+.imperial-backdrop-image {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
-  object-fit: cover !important;
-  object-position: 50% 50%;
+  object-fit: cover;
+  object-position: center;
   filter: saturate(var(--music-saturation, 1.04)) brightness(var(--music-brightness, .68));
-  animation: imperial-scene-drift 34s ease-in-out infinite alternate;
+  animation: imperial-image-drift 34s ease-in-out infinite alternate;
   will-change: transform;
 }
 .imperial-color-grade {
@@ -173,7 +174,7 @@ body.copy-protected, body.copy-protected * {
 .imperial-mobile-toggle > span:last-child { position: relative; z-index: 1; }
 
 .imperial-content { min-height: 0; }
-.imperial-screen.is-low-power .imperial-backdrop-video { animation: none; will-change: auto; }
+.imperial-screen.is-low-power .imperial-backdrop-image { animation: none; will-change: auto; }
 .imperial-screen.is-low-power .imperial-stars i:nth-child(n + 13) { display: none; }
 .imperial-screen.is-low-power .imperial-aurora { animation: none; mix-blend-mode: normal; }
 .imperial-copy {
@@ -388,7 +389,7 @@ body.copy-protected, body.copy-protected * {
 .imperial-intro-skip { position: absolute; z-index: 3; bottom: 36px; left: 50%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: rgba(255, 224, 175, .78); font: 500 9px/1 var(--font-mono), monospace; letter-spacing: .17em; cursor: pointer; transform: translateX(-50%); transition: color .2s; }
 .imperial-intro-skip:hover { color: white; }
 
-@keyframes imperial-scene-drift { from { transform: scale(1.025) translate3d(0, 0, 0); } to { transform: scale(1.09) translate3d(-.6%, -.35%, 0); } }
+@keyframes imperial-image-drift { from { transform: scale(1.015) translate3d(0, 0, 0); } to { transform: scale(1.045) translate3d(-.3%, -.2%, 0); } }
 @keyframes imperial-star-glint { 0%, 100% { opacity: .18; transform: scale(.75); } 50% { opacity: .9; transform: scale(1.25); } }
 @keyframes imperial-aurora-breathe { from { opacity: .56; transform: scale(1); } to { opacity: .95; transform: scale(1.08); } }
 @keyframes imperial-header-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
@@ -455,7 +456,7 @@ body.copy-protected, body.copy-protected * {
   .imperial-vignette { box-shadow: none; }
   .imperial-portal, .imperial-portal::before { animation: none; }
   .imperial-intro-door { background-image: none; box-shadow: none; }
-  .imperial-backdrop-video { animation: none; filter: none; will-change: auto; }
+  .imperial-backdrop-image { animation: none; filter: saturate(.96) brightness(.72); will-change: auto; }
   .section-modal-body { backdrop-filter: none; animation-name: section-content-in-light; }
   .section-modal-body.is-closing { animation-name: section-content-out-light; }
   .realm-stagger > .realm-card { animation-name: realm-card-in-light; filter: none; }
@@ -483,11 +484,11 @@ body.copy-protected, body.copy-protected * {
   .imperial-mark svg { width: 34px; height: 34px; }
   .imperial-brand > span:last-child > span:first-child { font-size: 18px; }
   .imperial-brand > span:last-child > span:last-child { font-size: 7px; }
-  .imperial-backdrop-video { object-position: center; animation: none; filter: none; }
+  .imperial-backdrop-image { object-position: center; animation: none; filter: saturate(.96) brightness(.72); }
   .imperial-color-grade { background: linear-gradient(90deg, rgba(5, 3, 14, .42), rgba(5, 3, 14, .12) 76%), linear-gradient(0deg, rgba(6, 4, 15, .72), transparent 45%, rgba(6, 4, 15, .24)); }
   .imperial-stars i:nth-child(n + 13) { display: none; }
   .imperial-aurora { animation: none; mix-blend-mode: normal; opacity: .48; }
-  .imperial-vignette { box-shadow: inset 0 0 75px rgba(0, 0, 0, .5); }
+  .imperial-vignette { box-shadow: none; }
   .imperial-content { flex: 1; }
   .imperial-copy { top: 10%; left: 5%; width: 88%; transform: none; animation: imperial-copy-mobile .55s both; }
   .imperial-eyebrow { gap: 7px; font-size: 7px; letter-spacing: .16em; }
@@ -503,7 +504,7 @@ body.copy-protected, body.copy-protected * {
   .imperial-map::before, .imperial-map::after, .imperial-map-heading, .imperial-map-foot { display: none; }
   .imperial-map nav { display: flex; gap: 8px; overflow-x: auto; padding: 5px 14px 9px; scrollbar-width: none; }
   .imperial-map nav::-webkit-scrollbar { display: none; }
-  .imperial-destination { display: flex; width: 126px; min-width: 126px; min-height: 72px; flex: 0 0 126px; flex-direction: column; justify-content: center; gap: 5px; padding: 8px 5px; border: 1px solid rgba(225, 170, 103, .36); border-radius: 2px; background: rgba(11, 7, 17, .76); text-align: center; opacity: 1; animation: none; backdrop-filter: blur(11px); }
+  .imperial-destination { display: flex; width: 126px; min-width: 126px; min-height: 72px; flex: 0 0 126px; flex-direction: column; justify-content: center; gap: 5px; padding: 8px 5px; border: 1px solid rgba(225, 170, 103, .36); border-radius: 2px; background: rgba(11, 7, 17, .9); text-align: center; opacity: 1; animation: none; backdrop-filter: none; }
   .imperial-destination:hover { padding: 8px 5px; }
   .imperial-destination-glyph { width: 31px; height: 31px; flex-basis: 31px; }
   .imperial-destination-glyph svg { width: 17px; height: 17px; }
@@ -554,7 +555,7 @@ body.copy-protected, body.copy-protected * {
   .imperial-map nav { padding-top: 3px; padding-bottom: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .imperial-backdrop-video, .imperial-stars i, .imperial-aurora, .imperial-header, .imperial-copy, .imperial-destination, .imperial-equalizer.is-playing i, .imperial-intro-door, .imperial-intro-center, .imperial-portal, .imperial-portal::before, .fr3on-loader-mark::before, .fr3on-loader-progress i { animation: none !important; }
+  .imperial-backdrop-image, .imperial-stars i, .imperial-aurora, .imperial-header, .imperial-copy, .imperial-destination, .imperial-equalizer.is-playing i, .imperial-intro-door, .imperial-intro-center, .imperial-portal, .imperial-portal::before, .fr3on-loader-mark::before, .fr3on-loader-progress i { animation: none !important; }
   .imperial-intro { transition: none; }
   .imperial-map { filter: none !important; }
   .imperial-destination { opacity: 1 !important; }

@@ -64,10 +64,10 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/images/empire/kriol-nebula.webp",
-        width: 1672,
-        height: 941,
-        alt: "Fr3on portfolio artwork: a crowned K above a violet nebula",
+        url: "/images/empire/fr3on-scene-wide.webp",
+        width: 2560,
+        height: 1384,
+        alt: "Fr3on seated before a glowing pyramid in a cosmic Egyptian empire",
       },
     ],
   },
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/images/empire/kriol-nebula.webp"],
+    images: ["/images/empire/fr3on-scene-wide.webp"],
   },
   icons: {
     icon: [
