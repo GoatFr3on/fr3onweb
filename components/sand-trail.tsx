@@ -17,10 +17,10 @@ export function SandTrail() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
     const lowPower = coarsePointer || (navigator.hardwareConcurrency || 8) <= 4 || deviceMemory <= 4
-    const maxParticles = coarsePointer ? (reducedMotion ? 6 : 10) : lowPower ? 40 : reducedMotion ? 34 : 72
-    const emitEvery = coarsePointer ? (reducedMotion ? 90 : 70) : lowPower ? 40 : reducedMotion ? 34 : 22
+    const maxParticles = coarsePointer ? (reducedMotion ? 4 : 7) : lowPower ? 20 : reducedMotion ? 24 : 72
+    const emitEvery = coarsePointer ? (reducedMotion ? 140 : 100) : lowPower ? 55 : reducedMotion ? 42 : 22
     const maxDpr = coarsePointer || lowPower ? 1 : 1.5
-    const minFrameTime = coarsePointer ? 1000 / (reducedMotion ? 15 : 20) : lowPower ? 1000 / 36 : reducedMotion ? 1000 / 30 : 0
+    const minFrameTime = coarsePointer ? 1000 / (reducedMotion ? 8 : 15) : lowPower ? 1000 / 24 : reducedMotion ? 1000 / 30 : 0
 
     let width = 0
     let height = 0
