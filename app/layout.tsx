@@ -56,36 +56,14 @@ export const metadata: Metadata = {
   authors: [{ name: "Fr3on", url: "https://github.com/goatfr3on" }],
   creator: "Fr3on",
   publisher: "Zavero Studio",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    siteName: "Fr3on Portfolio",
-    title: siteTitle,
-    description: siteDescription,
-    images: [
-      {
-        url: "/images/empire/citadel-social.webp",
-        width: 1200,
-        height: 630,
-        alt: "Fr3on portfolio in a dark, snowbound citadel",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteTitle,
-    description: siteDescription,
-    images: ["/images/empire/citadel-social.webp"],
-  },
   icons: {
     icon: [
-      { url: "/icon-32.png?v=fr3on-profile", type: "image/png", sizes: "32x32" },
-      { url: "/icon-192.png?v=fr3on-profile", type: "image/png", sizes: "192x192" },
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-32.png?v=fr3on-avatar-2", type: "image/png", sizes: "32x32" },
+      { url: "/icon-192.png?v=fr3on-avatar-2", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=fr3on-avatar-2", sizes: "any" },
     ],
-    shortcut: "/icon-32.png?v=fr3on-profile",
-    apple: "/apple-icon.png",
+    shortcut: "/icon-32.png?v=fr3on-avatar-2",
+    apple: "/apple-icon.png?v=fr3on-avatar-2",
   },
 }
 
