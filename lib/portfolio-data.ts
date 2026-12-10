@@ -163,18 +163,25 @@ export const TECH_CATEGORIES: TechCategory[] = [
 export interface LocalizedPortfolioContent {
   nav: { id: string; index: string; label: string }[]
   header: {
+    brandName: string
     brandSub: string
     soundPlay: string
     soundPlaying: string
     topLabel: string
   }
   intro: {
+    sysBadge: string
     sysBoot: string
     loadingTelemetry: string
     syncingArchives: string
     accessGranted: string
     progress: string
     ageBadge: string
+  }
+  socials: {
+    github: string
+    tiktok: string
+    discord: string
   }
   hero: {
     status: string
@@ -194,12 +201,14 @@ export interface LocalizedPortfolioContent {
     playTrack: string
     motto: string
     scroll: string
+    loadPrefix: string
   }
   identity: {
     eyebrow: string
     heading: string
     subMeta: string
     recordEyebrow: string
+    recordTitle: string
     recordSummary: string
     ageBadge: string
     status: string
@@ -263,18 +272,25 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       { id: "console", index: "05", label: "CONSOLE" },
     ],
     header: {
+      brandName: "FR3ON",
       brandSub: "EG // AGE 17",
       soundPlay: "SOUND",
       soundPlaying: "PLAYING",
       topLabel: "00 // TOP STAGE",
     },
     intro: {
+      sysBadge: "SYS // INITIALIZING",
       sysBoot: "SYS.BOOT // FR3ON.OS",
       loadingTelemetry: "MOUNTING RACING TELEMETRY",
       syncingArchives: "SYNCING PROJECTS & ARCHIVES",
       accessGranted: "ACCESS GRANTED // ENTERING",
       progress: "PROGRESS",
       ageBadge: "AGE 17 · EG",
+    },
+    socials: {
+      github: "GITHUB",
+      tiktok: "TIKTOK",
+      discord: "DISCORD",
     },
     hero: {
       status: "OPEN TO WORK",
@@ -295,12 +311,14 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       playTrack: "PLAY TRACK",
       motto: FR3ON_IDENTITY.motto,
       scroll: "SCROLL",
+      loadPrefix: "LOAD",
     },
     identity: {
       eyebrow: "01 // IDENTITY",
       heading: "WHO IS FR3ON",
       subMeta: "INDEPENDENT DEVELOPER · AGE 17 · EGYPT",
       recordEyebrow: "IDENTITY RECORD",
+      recordTitle: "FR3ON // 17",
       recordSummary:
         "Building software, web platforms, and Discord systems from Egypt, alongside helping Roblox creators refine gameplay quality.",
       ageBadge: "AGE 17",
@@ -371,12 +389,14 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       { id: "console", index: "05", label: "الكونسول" },
     ],
     header: {
+      brandName: "فرعون",
       brandSub: "مصر // 17 سنة",
       soundPlay: "الصوت",
       soundPlaying: "شغال",
       topLabel: "00 // البداية",
     },
     intro: {
+      sysBadge: "النظام // قيد التشغيل",
       sysBoot: "تشغيل النظام // FR3ON.OS",
       loadingTelemetry: "تجهيز واجهة السباق والحركة",
       syncingArchives: "تحميل المشاريع والملف التعريفي",
@@ -384,12 +404,17 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       progress: "التحميل",
       ageBadge: "17 سنة · مصر",
     },
+    socials: {
+      github: "جيت هاب",
+      tiktok: "تيك توك",
+      discord: "ديسكورد",
+    },
     hero: {
       status: "متاح للعمل",
       location: "مصر",
       ageLabel: "17 سنة",
       focus: "ويب · ديسكورد · اختبار ألعاب روبلوكس",
-      est: "2024—2026",
+      est: "تأسس 2024—2026",
       kicker: "مطور برمجيات · باني مشاريع · مختبر ألعاب روبلوكس وضمان الجودة",
       description:
         "أبني برمجيات وأدوات رقمية وأفكاراً مصممة للتميز — مع تركيز على مواقع الويب السريعة، تطبيقات ديسكورد، واختبار ألعاب روبلوكس بدقة.",
@@ -403,12 +428,14 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       playTrack: "تشغيل",
       motto: "أبني الأشياء التي أريد أن أراها موجودة على أرض الواقع.",
       scroll: "تصفح",
+      loadPrefix: "تحميل",
     },
     identity: {
       eyebrow: "01 // الهوية",
       heading: "من هو فرعون",
       subMeta: "مطور مستقل · العمر 17 سنة · مصر",
       recordEyebrow: "بطاقة الهوية",
+      recordTitle: "فرعون // 17",
       recordSummary:
         "أطوّر البرمجيات ومنصات الويب وأنظمة ديسكورد من مصر، كما أساعد مطوري روبلوكس على رفع جودة ألعابهم.",
       ageBadge: "17 سنة",
@@ -416,7 +443,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       location: "مصر",
       specs: [
         { label: "العمر", value: "17 سنة" },
-        { label: "المسمى", value: "مطور برمجيات ومختبر QA" },
+        { label: "المسمى", value: "مطور برمجيات ومختبر جودة QA" },
         { label: "الموقع", value: "مصر" },
         { label: "التخصص", value: "ويب · ديسكورد · اختبار روبلوكس" },
         { label: "الاستوديو", value: "زافيرو ستوديو" },
@@ -454,7 +481,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       projects: [
         {
           id: "zavero-studio-hub",
-          title: "ZAVERO STUDIO",
+          title: "استوديو زافيرو",
           subtitle: "استوديو البرمجيات والمنتجات الرقمية",
           category: "استوديو إبداعي",
           description:
@@ -466,7 +493,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
         },
         {
           id: "alza-bot",
-          title: "ALZA BOT",
+          title: "بوت ألزا (Alza)",
           subtitle: "مدير دوريات وبطولات كرة القدم على ديسكورد",
           category: "تطبيق ديسكورد",
           description:
@@ -479,7 +506,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
         },
         {
           id: "kriol-bot",
-          title: "KRIOL BOT",
+          title: "بوت كريول (Kriol)",
           subtitle: "نظام متقدم لإدارة التذاكر والدعم على ديسكورد",
           category: "تطبيق ديسكورد",
           description:
@@ -540,10 +567,10 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
         "بيت إبداعي وبرمجي مستقل أسسه فرعون — مكرّس لتحويل الأفكار البرمجية العملية إلى منتجات فعالة في بيئات الويب وديسكورد.",
       extraInfo: [
         { label: "العمر", value: "17 سنة" },
-        { label: "مؤسس", value: "Zavero Studio" },
-        { label: "مطور", value: "Alza Bot & Kriol Bot" },
-        { label: "التخصص", value: "الويب والبوتات وQA" },
-        { label: "أعمل حالياً على", value: "تطوير Alza و Kriol" },
+        { label: "مؤسس", value: "استوديو زافيرو" },
+        { label: "مطور", value: "بوت ألزا وكريول" },
+        { label: "التخصص", value: "الويب، البوتات وQA" },
+        { label: "أعمل حالياً على", value: "تطوير ألزا وكريول" },
         { label: "حقيقة عني", value: "أبني ما أريد أن أراه" },
       ],
     },
@@ -551,7 +578,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       eyebrow: "05 // الأوراكل",
       heading: "وحدة عرض الملف",
       statusRight: "17 سنة // متاح للعمل",
-      whoamiLine: "FR3ON (17 سنة) — مطور برمجيات، باني مشاريع، ومختبر ألعاب روبلوكس وضمان الجودة · مصر",
+      whoamiLine: "فرعون (17 سنة) — مطور برمجيات، باني مشاريع، ومختبر ألعاب روبلوكس وضمان الجودة · مصر",
       typingLines: [
         "تحويل الأفكار إلى مشاريع حقيقية",
         "تطوير تطبيقات الويب وبوتات ديسكورد",
@@ -560,7 +587,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       ],
       commands: [
         { id: "all", label: "الكل" },
-        { id: "whoami", label: "whoami" },
+        { id: "whoami", label: "من أنا" },
         { id: "builds", label: "المشاريع" },
         { id: "stack", label: "التقنيات" },
         { id: "links", label: "الروابط" },
@@ -568,7 +595,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
     },
     footer: {
       motto: "كلام أقل. بناء أكثر.",
-      copyright: "FR3ON © 2026",
+      copyright: "فرعون © 2026",
     },
     localeSwitchNotice: "اللغة // العربية",
   },

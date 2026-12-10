@@ -19,8 +19,9 @@ class RacingAudioManager {
     try {
       this.audio = new Audio("/media/racing-track.mp3")
       this.audio.loop = true
+      this.audio.autoplay = true
       this.audio.volume = this.volume
-      this.audio.preload = "metadata"
+      this.audio.preload = "auto"
 
       this.audio.addEventListener("play", () => {
         this.isPlaying = true
@@ -41,7 +42,7 @@ class RacingAudioManager {
       this.isInitialized = true
 
       const attemptAutoplay = () => {
-        if (!this.audio || this.userPaused) return
+        if (!this.audio || this.userPaused || this.isPlaying) return
         const p = this.audio.play()
         if (!p) return
         p.then(() => {
@@ -56,22 +57,26 @@ class RacingAudioManager {
       }
 
       attemptAutoplay()
+      this.audio.addEventListener("canplaythrough", attemptAutoplay, { once: true })
+      if (document.readyState !== "complete") {
+        window.addEventListener("load", attemptAutoplay, { once: true })
+      }
 
-      const gestureEvents: Array<keyof WindowEventMap> = ["pointerdown", "keydown"]
+      const gestureEvents: Array<keyof WindowEventMap> = ["pointerdown", "touchstart", "keydown", "click"]
       const unlockAudio = () => {
         if (this.userPaused) {
-          gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio))
+          gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio, true))
           return
         }
         void this.play().then(() => {
           if (this.isPlaying) {
-            gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio))
+            gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio, true))
           }
         })
       }
 
       gestureEvents.forEach((evt) => {
-        window.addEventListener(evt, unlockAudio, { passive: true })
+        window.addEventListener(evt, unlockAudio, { capture: true, passive: true })
       })
     } catch (err) {
       console.warn("[RacingAudio] Audio init error:", err)

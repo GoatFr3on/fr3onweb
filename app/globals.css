@@ -80,19 +80,71 @@ body.copy-protected * {
   }
 }
 
-/* Full-bleed responsive racing video framing */
+/* Full-bleed responsive racing video framing (composited layer for smooth scrolling) */
 .race-video-media {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 52%;
   filter: grayscale(1) contrast(1.22) brightness(0.76);
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 @media (max-width: 900px), (orientation: portrait) {
   .race-video-media {
     object-position: 44% 48%;
     filter: grayscale(1) contrast(1.2) brightness(0.72);
+  }
+}
+
+/* Custom angular cyber-chevron cursor (desktop mouse only; never on touchscreens) */
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+.custom-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.custom-cursor-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform;
+  transform: translate3d(-100px, -100px, 0);
+  transition: opacity 0.14s ease;
+}
+
+.custom-cursor-svg {
+  display: block;
+  transform-origin: 2px 2px;
+  filter: drop-shadow(0 0 6px rgba(244, 244, 242, 0.55));
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), filter 0.14s ease;
+}
+
+.custom-cursor-pointer.is-hovering .custom-cursor-svg {
+  transform: scale(1.18) skewX(-6deg);
+  filter: drop-shadow(-2px 0 0 rgba(244, 244, 242, 0.7)) drop-shadow(2px 0 0 rgba(255, 255, 255, 0.35));
+}
+
+.custom-cursor-pointer.is-pressed .custom-cursor-svg {
+  transform: scale(0.84) skewX(4deg);
+}
+
+@media (pointer: coarse), (hover: none) {
+  .custom-cursor-layer {
+    display: none !important;
+  }
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: auto !important;
   }
 }
 
@@ -104,7 +156,7 @@ body.copy-protected * {
   background-size: 64px 64px;
 }
 
-/* Subtle CRT / glitch scanline overlay */
+/* Subtle CRT / glitch scanline overlay (animated on desktop, lightweight static on touch) */
 .glitch-scanlines {
   background-image: repeating-linear-gradient(
     0deg,
@@ -113,7 +165,12 @@ body.copy-protected * {
     transparent 1px,
     transparent 3px
   );
-  animation: scanline-drift 9s linear infinite;
+}
+
+@media (pointer: fine) and (min-width: 901px) {
+  .glitch-scanlines {
+    animation: scanline-drift 9s linear infinite;
+  }
 }
 
 @keyframes scanline-drift {
@@ -441,41 +498,47 @@ body.copy-protected * {
   }
 }
 
-/* Bidirectional Scroll Appear & Disappear Animation Engine */
+/* Bidirectional Scroll Appear & Disappear Animation Engine (GPU-accelerated) */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.985);
-  clip-path: inset(0 0 14% 0);
-  filter: blur(4px);
+  transform: translate3d(0, 22px, 0) scale(0.985);
+  clip-path: inset(0 0 12% 0);
   transition:
-    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.62s cubic-bezier(0.16, 1, 0.3, 1),
-    clip-path 0.62s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.52s ease;
+    opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.54s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.54s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform, clip-path;
+  will-change: opacity, transform;
 }
 
 [data-reveal="left"] {
-  transform: translate3d(-28px, 0, 0) skewX(2deg);
-  clip-path: inset(0 18% 0 0);
+  transform: translate3d(-24px, 0, 0);
+  clip-path: inset(0 14% 0 0);
 }
 
 [data-reveal="right"] {
-  transform: translate3d(28px, 0, 0) skewX(-2deg);
-  clip-path: inset(0 0 0 18%);
+  transform: translate3d(24px, 0, 0);
+  clip-path: inset(0 0 0 14%);
 }
 
 [data-reveal="glitch"] {
-  transform: translate3d(0, 18px, 0) scale(0.97);
-  clip-path: inset(12% 0 12% 0);
+  transform: translate3d(0, 16px, 0) scale(0.98);
+  clip-path: inset(10% 0 10% 0);
 }
 
 [data-reveal][data-visible="true"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
+  transform: translate3d(0, 0, 0) scale(1);
   clip-path: inset(0 0 0 0);
-  filter: blur(0);
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .lang-morph-flash {
+    animation-duration: 0.34s;
+  }
+  .glitch-swap-in {
+    animation-duration: 0.32s;
+  }
 }
 
 /* Animated target section pulse when navigated via navbar */

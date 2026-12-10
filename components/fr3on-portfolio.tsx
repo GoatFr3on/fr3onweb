@@ -317,9 +317,9 @@ export function Fr3onPortfolio() {
   const handleSelectProjectFromHero = useCallback(
     (projectId: string, projectTitle: string) => {
       setSelectedProjectId(projectId)
-      scrollToSection("builds", `${locale === "ar" ? "تحميل" : "LOAD"} // ${projectTitle}`)
+      scrollToSection("builds", `${t.hero.loadPrefix} // ${projectTitle}`)
     },
-    [scrollToSection, locale],
+    [scrollToSection, t.hero.loadPrefix],
   )
 
   const selectedProject =
@@ -350,7 +350,7 @@ export function Fr3onPortfolio() {
 
           <div className="intro-core flex w-[min(90vw,440px)] flex-col items-center border border-white/25 bg-[#070707]/95 p-7 text-center shadow-[0_0_80px_rgba(255,255,255,0.08)] sm:p-9">
             <div className="mb-5 flex w-full items-center justify-between border-b border-white/15 pb-3 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">
-              <span className="intro-glitch-flicker">SYS // INITIALIZING</span>
+              <span className="intro-glitch-flicker">{t.intro.sysBadge}</span>
               <span>{t.intro.ageBadge}</span>
             </div>
 
@@ -448,9 +448,9 @@ export function Fr3onPortfolio() {
             <span className="min-w-0 leading-none">
               <strong
                 className="font-display glitch-title block truncate text-base font-extrabold tracking-[0.18em]"
-                data-text="FR3ON"
+                data-text={t.header.brandName}
               >
-                FR3ON
+                {t.header.brandName}
               </strong>
               <small className="mt-1 block truncate font-mono text-[9px] tracking-[0.18em] text-neutral-400">
                 {t.header.brandSub}
@@ -603,7 +603,7 @@ export function Fr3onPortfolio() {
                   rel="noreferrer"
                   className="glitch-btn flex flex-1 items-center justify-center gap-2 border border-white/20 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#f4f4f2] uppercase"
                 >
-                  <Github className="h-3.5 w-3.5" /> GitHub
+                  <Github className="h-3.5 w-3.5" /> {t.socials.github}
                 </a>
                 <a
                   href={FR3ON_IDENTITY.socials.tiktok}
@@ -611,7 +611,7 @@ export function Fr3onPortfolio() {
                   rel="noreferrer"
                   className="glitch-btn flex flex-1 items-center justify-center gap-2 border border-white/20 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#f4f4f2] uppercase"
                 >
-                  <TikTokIcon size={13} /> TikTok
+                  <TikTokIcon size={13} /> {t.socials.tiktok}
                 </a>
                 <a
                   href={FR3ON_IDENTITY.socials.discordServer}
@@ -619,7 +619,7 @@ export function Fr3onPortfolio() {
                   rel="noreferrer"
                   className="glitch-btn flex flex-1 items-center justify-center gap-2 border border-white/20 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#f4f4f2] uppercase"
                 >
-                  <MessageSquare className="h-3.5 w-3.5" /> Discord
+                  <MessageSquare className="h-3.5 w-3.5" /> {t.socials.discord}
                 </a>
               </div>
             </div>
@@ -714,9 +714,9 @@ export function Fr3onPortfolio() {
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="font-display glitch-title text-lg font-bold tracking-[0.12em]"
-                        data-text={FR3ON_IDENTITY.name}
+                        data-text={t.header.brandName}
                       >
-                        {FR3ON_IDENTITY.name}
+                        {t.header.brandName}
                       </span>
                       <span className="border border-white/30 px-2 py-0.5 font-mono text-[9px] tracking-[0.16em] text-neutral-200">
                         {t.hero.ageLabel}
@@ -791,7 +791,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 01 // IDENTITY (NO PORTRAIT IMAGE + AGE 17 + ROBLOX QA) ══════════════════════ */}
         <section
           id="identity"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/92 backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/95 md:bg-[#050505]/92 md:backdrop-blur-sm ${
             warpedSectionId === "identity" ? "section-warp-target" : ""
           }`}
         >
@@ -829,9 +829,9 @@ export function Fr3onPortfolio() {
                       </span>
                       <h3
                         className="font-display glitch-title mt-1 text-2xl font-extrabold tracking-wide uppercase"
-                        data-text="FR3ON // 17"
+                        data-text={t.identity.recordTitle}
                       >
-                        FR3ON // {FR3ON_IDENTITY.age}
+                        {t.identity.recordTitle}
                       </h3>
                     </div>
                     <span className="bg-[#f4f4f2] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.16em] text-[#050505]">
@@ -956,7 +956,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 02 // COMPACT BUILDS SHOWCASE (FULL COLOR FROM START) ══════════════════════ */}
         <section
           id="builds"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/95 backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/96 md:bg-[#060606]/94 md:backdrop-blur-sm ${
             warpedSectionId === "builds" ? "section-warp-target" : ""
           }`}
         >
@@ -1134,7 +1134,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 03 // TECH STACK MATRIX ══════════════════════ */}
         <section
           id="stack"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/95 backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 md:bg-[#050505]/94 md:backdrop-blur-sm ${
             warpedSectionId === "stack" ? "section-warp-target" : ""
           }`}
         >
@@ -1201,7 +1201,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 04 // ZAVERO STUDIO ══════════════════════ */}
         <section
           id="zavero"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/95 backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/96 md:bg-[#060606]/94 md:backdrop-blur-sm ${
             warpedSectionId === "zavero" ? "section-warp-target" : ""
           }`}
         >
@@ -1235,7 +1235,7 @@ export function Fr3onPortfolio() {
                     rel="noreferrer"
                     className="glitch-btn inline-flex min-h-11 items-center gap-2 border border-white/25 bg-[#0b0b0b] px-4 font-mono text-[10px] tracking-[0.18em] text-[#f4f4f2] uppercase"
                   >
-                    <Github className="h-3.5 w-3.5" /> GITHUB
+                    <Github className="h-3.5 w-3.5" /> {t.socials.github}
                   </a>
                   <a
                     href={FR3ON_IDENTITY.socials.tiktok}
@@ -1243,7 +1243,7 @@ export function Fr3onPortfolio() {
                     rel="noreferrer"
                     className="glitch-btn inline-flex min-h-11 items-center gap-2 border border-white/25 bg-[#0b0b0b] px-4 font-mono text-[10px] tracking-[0.18em] text-[#f4f4f2] uppercase"
                   >
-                    <TikTokIcon size={14} /> TIKTOK
+                    <TikTokIcon size={14} /> {t.socials.tiktok}
                   </a>
                   <a
                     href={FR3ON_IDENTITY.socials.discordServer}
@@ -1251,7 +1251,7 @@ export function Fr3onPortfolio() {
                     rel="noreferrer"
                     className="glitch-btn inline-flex min-h-11 items-center gap-2 border border-white/25 bg-[#0b0b0b] px-4 font-mono text-[10px] tracking-[0.18em] text-[#f4f4f2] uppercase"
                   >
-                    <MessageSquare className="h-3.5 w-3.5" /> DISCORD
+                    <MessageSquare className="h-3.5 w-3.5" /> {t.socials.discord}
                   </a>
                 </div>
               </div>
@@ -1280,7 +1280,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 05 // INTERACTIVE CONSOLE ══════════════════════ */}
         <section
           id="console"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/95 backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 md:bg-[#050505]/94 md:backdrop-blur-sm ${
             warpedSectionId === "console" ? "section-warp-target" : ""
           }`}
         >
@@ -1427,7 +1427,7 @@ export function Fr3onPortfolio() {
                 rel="noreferrer"
                 className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
               >
-                <Github className="h-3.5 w-3.5" /> GITHUB
+                <Github className="h-3.5 w-3.5" /> {t.socials.github}
               </a>
               <a
                 href={FR3ON_IDENTITY.socials.tiktok}
@@ -1435,7 +1435,7 @@ export function Fr3onPortfolio() {
                 rel="noreferrer"
                 className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
               >
-                <TikTokIcon size={13} /> TIKTOK
+                <TikTokIcon size={13} /> {t.socials.tiktok}
               </a>
               <a
                 href={FR3ON_IDENTITY.socials.discordServer}
@@ -1443,11 +1443,11 @@ export function Fr3onPortfolio() {
                 rel="noreferrer"
                 className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
               >
-                <MessageSquare className="h-3.5 w-3.5" /> DISCORD
+                <MessageSquare className="h-3.5 w-3.5" /> {t.socials.discord}
               </a>
             </div>
             <span className="hidden sm:inline">{t.footer.motto}</span>
-            <span className="text-[#f4f4f2]" dir="ltr">
+            <span className="text-[#f4f4f2]">
               {t.footer.copyright}
             </span>
           </div>

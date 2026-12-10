@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import { Fr3onPortfolio } from "@/components/fr3on-portfolio"
+import { TelemetryCursor } from "@/components/telemetry-cursor"
 
 export default function HomePage() {
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function HomePage() {
 
   return (
     <div className="font-sans antialiased">
+      <TelemetryCursor />
       <Fr3onPortfolio />
     </div>
   )
