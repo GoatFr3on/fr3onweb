@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Cairo, Inter, JetBrains_Mono, Syne } from "next/font/google"
+import localFont from "next/font/local"
 import { FR3ON_IDENTITY, VERIFIED_PROJECTS } from "@/lib/portfolio-data"
 import "./globals.css"
 
@@ -8,30 +8,32 @@ const siteDescription =
   "The official portfolio of Fr3on, an Egypt-based software developer, project builder, and Roblox Game Tester & QA, including Zavero Studio, Alza Bot, and Kriol Bot."
 const siteUrl = "https://fr3on.dev"
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+const syne = localFont({
+  src: "./fonts/syne-latin.woff2",
+  weight: "400 800",
   variable: "--font-display",
   display: "swap",
 })
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "300 700",
   variable: "--font-inter",
   display: "swap",
 })
 
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const cairo = localFont({
+  src: [
+    { path: "./fonts/cairo-arabic.woff2", weight: "400 800", style: "normal" },
+    { path: "./fonts/cairo-latin.woff2", weight: "400 800", style: "normal" },
+  ],
   variable: "--font-arabic",
   display: "swap",
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
+  weight: "400 700",
   variable: "--font-mono",
   display: "swap",
 })
