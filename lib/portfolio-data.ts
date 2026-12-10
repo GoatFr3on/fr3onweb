@@ -1,5 +1,3 @@
-export type Locale = "en" | "ar"
-
 export interface Project {
   id: string
   title: string
@@ -160,7 +158,7 @@ export const TECH_CATEGORIES: TechCategory[] = [
   },
 ]
 
-export interface LocalizedPortfolioContent {
+export interface PortfolioContent {
   nav: { id: string; index: string; label: string }[]
   header: {
     brandName: string
@@ -279,12 +277,10 @@ export interface LocalizedPortfolioContent {
     prankDeathSub: string
     prankJk: string
   }
-  localeSwitchNotice: string
 }
 
-export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
-  en: {
-    nav: [
+export const PORTFOLIO_COPY: PortfolioContent = {
+  nav: [
       { id: "identity", index: "01", label: "IDENTITY" },
       { id: "builds", index: "02", label: "BUILDS" },
       { id: "stack", index: "03", label: "STACK" },
@@ -415,7 +411,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
         "Ooh, fast scrolling! Looking for something?",
         "Check out those full-color builds below!",
         "Don't miss the Roblox Game Tester & QA section!",
-        "Nice mouse moves... I'm tracking every pixel.",
+        "Nice moves! I'm tracking every pixel on your screen.",
       ],
       pokeLines: [
         "Hey! Why are you poking me?",
@@ -423,7 +419,7 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
         "Seriously, keep clicking and see what happens!",
       ],
       idleJokes: [
-        "Still staring at the screen? Move your mouse!",
+        "Still staring at the screen? Keep exploring!",
         "I never blink. Just watching you...",
       ],
       prankWarn: "Hey! Stop spamming clicks right now!!",
@@ -432,261 +428,4 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       prankDeathSub: "SYSTEM TERMINATED // YOU ARE DEAD",
       prankJk: "Did you actually believe that?! I'm just kidding with you!",
     },
-    localeSwitchNotice: "LOCALE // ENGLISH",
-  },
-
-  ar: {
-    nav: [
-      { id: "identity", index: "01", label: "الهوية" },
-      { id: "builds", index: "02", label: "المشاريع" },
-      { id: "stack", index: "03", label: "المهارات" },
-      { id: "zavero", index: "04", label: "زافيرو" },
-      { id: "console", index: "05", label: "الكونسول" },
-    ],
-    header: {
-      brandName: "فرعون",
-      brandSub: "مصر // 17 سنة",
-      soundPlay: "الصوت",
-      soundPlaying: "شغال",
-      topLabel: "00 // البداية",
-    },
-    intro: {
-      sysBadge: "النظام // قيد التشغيل",
-      sysBoot: "تشغيل النظام // FR3ON.OS",
-      loadingTelemetry: "تجهيز واجهة السباق والحركة",
-      calibratingMatrix: "معايرة تأثيرات الجليتش والأنيمشن",
-      syncingArchives: "تحميل المشاريع والملف التعريفي",
-      accessGranted: "تم التحميل // مرحباً بك",
-      progress: "التحميل",
-      ageBadge: "17 سنة · مصر",
-      transferring: "جاري الانتقال إلى",
-    },
-    socials: {
-      github: "جيت هاب",
-      tiktok: "تيك توك",
-      discord: "ديسكورد",
-    },
-    hero: {
-      status: "متاح للعمل",
-      location: "مصر",
-      ageLabel: "17 سنة",
-      focus: "ويب · ديسكورد · اختبار ألعاب روبلوكس",
-      est: "تأسس 2024—2026",
-      kicker: "مطور برمجيات · باني مشاريع · مختبر ألعاب روبلوكس وضمان الجودة",
-      description:
-        "أبني برمجيات وأدوات رقمية وأفكاراً مصممة للتميز — مع تركيز على مواقع الويب السريعة، تطبيقات ديسكورد، واختبار ألعاب روبلوكس بدقة.",
-      exploreBtn: "استكشف المشاريع",
-      profileBtn: "الملف الشخصي",
-      ownerLabel: "المؤسس // استوديو زافيرو",
-      soundtrack: "الموسيقى",
-      active: "نشط",
-      ready: "جاهز",
-      pause: "إيقاف",
-      playTrack: "تشغيل",
-      motto: "أبني الأشياء التي أريد أن أراها موجودة على أرض الواقع.",
-      scroll: "تصفح",
-      loadPrefix: "تحميل",
-    },
-    identity: {
-      eyebrow: "01 // الهوية",
-      heading: "من هو فرعون",
-      subMeta: "مطور مستقل · العمر 17 سنة · مصر",
-      recordEyebrow: "بطاقة الهوية",
-      recordTitle: "فرعون // 17",
-      recordSummary:
-        "أطوّر البرمجيات ومنصات الويب وأنظمة ديسكورد من مصر، كما أساعد مطوري روبلوكس على رفع جودة ألعابهم.",
-      ageBadge: "17 سنة",
-      status: "متاح للعمل",
-      location: "مصر",
-      specs: [
-        { label: "العمر", value: "17 سنة" },
-        { label: "المسمى", value: "مطور برمجيات ومختبر جودة QA" },
-        { label: "الموقع", value: "مصر" },
-        { label: "التخصص", value: "ويب · ديسكورد · اختبار روبلوكس" },
-        { label: "الاستوديو", value: "زافيرو ستوديو" },
-      ],
-      motto: "أبني الأشياء التي أريد أن أراها موجودة على أرض الواقع.",
-      bioParagraphs: [
-        "أستمتع ببناء البرمجيات، وتطوير حلول عملية، وتحويل الأفكار إلى منتجات حقيقية تعمل بكفاءة.",
-        "يركز عملي على تطبيقات الويب، وبوتات ديسكورد، وصناعة تجارب مفيدة وموثوقة وسهلة الاستخدام.",
-      ],
-      principlesTitle: "المبادئ الأساسية",
-      typingLines: [
-        "تحويل الأفكار إلى مشاريع حقيقية",
-        "تطوير تطبيقات الويب وبوتات ديسكورد",
-        "اختبار ألعاب روبلوكس وتقارير الأخطاء",
-        "مؤسس استوديو زافيرو",
-      ],
-      robloxQa: {
-        badge: "اختبار وجودة الألعاب",
-        title: "مختبر ألعاب روبلوكس وضمان الجودة (QA)",
-        paragraphs: [
-          "مساعدة المطورين على تحسين ألعابهم من خلال الاختبار الدقيق، وتقارير الأخطاء، وتقييم تجربة اللعب، واقتراحات التحسين.",
-          "أركز على اكتشاف المشكلات وجعل الألعاب أفضل للاعبين.",
-        ],
-        tags: ["اختبار دقيق", "تقارير الأخطاء", "مراجعة أسلوب اللعب", "اقتراحات التطوير"],
-      },
-    },
-    builds: {
-      eyebrow: "02 // المشاريع المختارة",
-      heading: "صُنع ليكون مختلفاً",
-      subMeta: "اختر مشروعاً لعرض تفاصيله",
-      capabilities: "المميزات",
-      technologies: "التقنيات المستخدمة",
-      visitProject: "زيارة المشروع",
-      supportServer: "سيرفر الدعم",
-      projects: [
-        {
-          id: "zavero-studio-hub",
-          title: "استوديو زافيرو",
-          subtitle: "استوديو البرمجيات والمنتجات الرقمية",
-          category: "استوديو إبداعي",
-          description:
-            "الاستوديو الرئيسي بقيادة فرعون، والمبني حول الهندسة البرمجية العملية، وتطبيقات الويب، والأنظمة المجتمعية الموثوقة.",
-          tags: ["تطبيقات الويب", "أنظمة ديسكورد", "بناء المنتجات"],
-          technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js"],
-          previewImage: "/images/empire/zavero-studio-banner.webp",
-          supportServerUrl: "https://discord.gg/tUhrNaGPCK",
-        },
-        {
-          id: "alza-bot",
-          title: "بوت ألزا (Alza)",
-          subtitle: "مدير دوريات وبطولات كرة القدم على ديسكورد",
-          category: "تطبيق ديسكورد",
-          description:
-            "تطبيق ديسكورد مصمم لمساعدة مجتمعات كرة القدم على إدارة الدوريات والبطولات وكافة أنشطتهم في مكان واحد.",
-          tags: ["الدوريات", "البطولات", "بطاقات اللاعبين", "أتمتة ديسكورد"],
-          technologies: ["Node.js", "TypeScript", "Discord.js", "MongoDB"],
-          previewImage: "/images/empire/alza-bot-banner.webp",
-          websiteUrl: "https://alzabot.is-a.dev/",
-          supportServerUrl: "https://discord.gg/tUhrNaGPCK",
-        },
-        {
-          id: "kriol-bot",
-          title: "بوت كريول (Kriol)",
-          subtitle: "نظام متقدم لإدارة التذاكر والدعم على ديسكورد",
-          category: "تطبيق ديسكورد",
-          description:
-            "نظام متكامل لإدارة تذاكر الدعم في ديسكورد يمنح المجتمعات كل ما تحتاجه لتنظيم الطلبات وتقديم تجربة دعم سلسة في مكان واحد.",
-          tags: ["نظام التذاكر", "نماذج مخصصة", "سجلات المحادثات", "أتمتة ذكية"],
-          technologies: ["Node.js", "TypeScript", "Discord.js"],
-          previewImage: "/images/empire/kriol-nebula.webp",
-          websiteUrl: "https://kriolbot.pntr.dev/",
-          supportServerUrl: "https://discord.gg/tUhrNaGPCK",
-        },
-      ],
-    },
-    stack: {
-      eyebrow: "03 // الأرشيف والتقنيات",
-      heading: "الترسانة التقنية",
-      subMeta: "أنظمة الويب وهندسة تطبيقات ديسكورد",
-      categories: [
-        {
-          id: "languages",
-          title: "لغات البرمجة",
-          items: [
-            { name: "JavaScript", role: "اللغة الأساسية" },
-            { name: "TypeScript", role: "أنظمة بأنواع دقيقة" },
-          ],
-        },
-        {
-          id: "frontend",
-          title: "الواجهة الأمامية",
-          items: [
-            { name: "React", role: "هندسة المكونات" },
-            { name: "Next.js", role: "تطبيقات ويب متكاملة" },
-            { name: "Tailwind CSS", role: "تنسيق مرن وسريع" },
-          ],
-        },
-        {
-          id: "backend",
-          title: "الخلفية والأنظمة",
-          items: [
-            { name: "Node.js", role: "بيئة تشغيل الخادم" },
-            { name: "Discord.js", role: "تطوير بوتات ديسكورد" },
-          ],
-        },
-        {
-          id: "database-tools",
-          title: "قواعد البيانات والأدوات",
-          items: [
-            { name: "MongoDB", role: "حفظ البيانات" },
-            { name: "Git", role: "إدارة الإصدارات" },
-            { name: "GitHub", role: "العمل والتعاون" },
-          ],
-        },
-      ],
-    },
-    zavero: {
-      eyebrow: "04 // الاستوديو",
-      title: "زافيرو ستوديو",
-      summary:
-        "بيت إبداعي وبرمجي مستقل أسسه فرعون — مكرّس لتحويل الأفكار البرمجية العملية إلى منتجات فعالة في بيئات الويب وديسكورد.",
-      extraInfo: [
-        { label: "العمر", value: "17 سنة" },
-        { label: "مؤسس", value: "استوديو زافيرو" },
-        { label: "مطور", value: "بوت ألزا وكريول" },
-        { label: "التخصص", value: "الويب، البوتات وQA" },
-        { label: "أعمل حالياً على", value: "تطوير ألزا وكريول" },
-        { label: "حقيقة عني", value: "أبني ما أريد أن أراه" },
-      ],
-    },
-    console: {
-      eyebrow: "05 // الأوراكل",
-      heading: "وحدة عرض الملف",
-      statusRight: "17 سنة // متاح للعمل",
-      whoamiLine: "فرعون (17 سنة) — مطور برمجيات، باني مشاريع، ومختبر ألعاب روبلوكس وضمان الجودة · مصر",
-      typingLines: [
-        "تحويل الأفكار إلى مشاريع حقيقية",
-        "تطوير تطبيقات الويب وبوتات ديسكورد",
-        "اختبار ألعاب روبلوكس وتقارير الأخطاء",
-        "مؤسس استوديو زافيرو",
-      ],
-      commands: [
-        { id: "all", label: "الكل" },
-        { id: "whoami", label: "من أنا" },
-        { id: "builds", label: "المشاريع" },
-        { id: "stack", label: "التقنيات" },
-        { id: "links", label: "الروابط" },
-      ],
-    },
-    footer: {
-      motto: "كلام أقل. بناء أكثر.",
-      copyright: "فرعون © 2026",
-    },
-    guardian: {
-      name: "الحارس 3D",
-      statusWatching: "أراقبك الآن",
-      statusAiming: "تم تحديد الهدف",
-      statusPrank: "أمـزح معك",
-      voiceOn: "الصوت شغال",
-      voiceOff: "صامت",
-      tapHint: "اضغط عليّ",
-      greetings: [
-        "أهلاً بك في عالم فرعون! أنا الحارس، وأراقب كل حركة لك.",
-        "نوّرت الموقع! تصفح بحرية، فأنا أتابع كل خطوة.",
-      ],
-      scrollNotes: [
-        "تصفح سريع! هل تبحث عن شيء محدد؟",
-        "شاهد المشاريع بألوانها الحقيقية في الأسفل!",
-        "لا تفوت قسم اختبار وتطوير ألعاب روبلوكس!",
-        "حركة جميلة! ما زلت أراقب كل تفصيلة على الشاشة.",
-      ],
-      pokeLines: [
-        "مهلاً! لماذا تضغط عليّ هكذا؟",
-        "هدّئ من سرعتك، ولا تضغط كثيراً وراء بعض!",
-        "إذا واصلت الضغط بسرعة، فسترى ما سيحدث!",
-      ],
-      idleJokes: [
-        "إلى أين ذهبت؟ حرّك الشاشة قليلاً!",
-        "عيني عليك دائماً... أنا لا أغفل أبداً!",
-      ],
-      prankWarn: "توقف عن الضغط السريع فوراً قبل أن أطلق النار!",
-      prankShot: "لقد قتلتك!",
-      prankDeathTitle: "لقد قتلتك!",
-      prankDeathSub: "تم القضاء عليك // انتهت اللعبة",
-      prankJk: "هل صدّقت حقاً؟ أنا أمزح معك فقط!",
-    },
-    localeSwitchNotice: "اللغة // العربية",
-  },
 }

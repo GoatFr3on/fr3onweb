@@ -10,7 +10,6 @@ import {
   Gamepad2,
   Github,
   Globe,
-  Languages,
   MapPin,
   Menu,
   MessageSquare,
@@ -21,7 +20,7 @@ import {
   X,
 } from "lucide-react"
 import { racingAudio, type RacingMediaPair } from "@/lib/audio"
-import { FR3ON_IDENTITY, PORTFOLIO_COPY, TECH_CATEGORIES, type Locale } from "@/lib/portfolio-data"
+import { FR3ON_IDENTITY, PORTFOLIO_COPY, TECH_CATEGORIES } from "@/lib/portfolio-data"
 import dynamic from "next/dynamic"
 import { TikTokIcon } from "@/components/tiktok-icon"
 
@@ -29,8 +28,6 @@ const Guardian3D = dynamic(
   () => import("@/components/guardian-3d").then((m) => m.Guardian3D),
   { ssr: false }
 )
-
-const LOCALE_STORAGE_KEY = "fr3on_locale"
 
 const CAT_ICON: Record<string, typeof Code2> = {
   languages: Code2,
@@ -41,24 +38,20 @@ const CAT_ICON: Record<string, typeof Code2> = {
 
 type ConsoleCommand = "all" | "whoami" | "builds" | "stack" | "links"
 
-const SCRAMBLE_CHARS_EN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#$%"
-const SCRAMBLE_CHARS_AR = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي0123456789#%"
+const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#$%"
 
 function ScrambleHeading({
   text,
   triggerKey,
-  locale = "en",
   className = "",
 }: {
   text: string
   triggerKey?: string | number | boolean
-  locale?: Locale
   className?: string
 }) {
   const [display, setDisplay] = useState(text)
 
   useEffect(() => {
-    const pool = locale === "ar" ? SCRAMBLE_CHARS_AR : SCRAMBLE_CHARS_EN
     let step = 0
     const totalSteps = Math.max(10, text.length)
     const timer = window.setInterval(() => {
@@ -70,7 +63,7 @@ function ScrambleHeading({
         .map((char, idx) => {
           if (char === " ") return " "
           if (idx < revealedCount) return char
-          return pool[(idx * 7 + step * 3) % pool.length]
+          return SCRAMBLE_CHARS[(idx * 7 + step * 3) % SCRAMBLE_CHARS.length]
         })
         .join("")
       setDisplay(next)
@@ -81,7 +74,7 @@ function ScrambleHeading({
     }, 28)
 
     return () => window.clearInterval(timer)
-  }, [text, triggerKey, locale])
+  }, [text, triggerKey])
 
   return (
     <span className={`glitch-title ${className}`} data-text={text}>
@@ -91,9 +84,6 @@ function ScrambleHeading({
 }
 
 export function Fr3onPortfolio() {
-  const [locale, setLocale] = useState<Locale>("en")
-  const [langBanner, setLangBanner] = useState<{ id: number; label: string } | null>(null)
-  const [isLangMorphing, setIsLangMorphing] = useState(false)
   const [introStage, setIntroStage] = useState<"booting" | "exiting" | "done">("booting")
   const [introPercent, setIntroPercent] = useState(0)
   const [navOpen, setNavOpen] = useState(false)
@@ -111,58 +101,9 @@ export function Fr3onPortfolio() {
   introStageRef.current = introStage
   const warpTimerRef = useRef<number | null>(null)
   const warpScrollTimerRef = useRef<number | null>(null)
-  const langTimerRef = useRef<number | null>(null)
   const sectionPulseTimerRef = useRef<number | null>(null)
 
-  const t = PORTFOLIO_COPY[locale]
-  const isRtl = locale === "ar"
-
-  // Restore saved user language preference from localStorage (defaults to "en")
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY)
-      if (saved === "ar" || saved === "en") {
-        setLocale(saved)
-      }
-    } catch {
-      // Ignore storage access errors in restricted environments
-    }
-  }, [])
-
-  // Sync <html lang> and <html dir> cleanly whenever locale changes
-  useEffect(() => {
-    document.documentElement.lang = locale
-    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr"
-  }, [locale])
-
-  const switchLocale = useCallback(
-    (nextLocale: Locale) => {
-      if (nextLocale === locale) return
-      try {
-        window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale)
-      } catch {
-        // Ignore storage errors
-      }
-      if (langTimerRef.current) window.clearTimeout(langTimerRef.current)
-      const notice = PORTFOLIO_COPY[nextLocale].localeSwitchNotice
-      setLangBanner({ id: Date.now(), label: notice })
-      setIsLangMorphing(false)
-      window.requestAnimationFrame(() => setIsLangMorphing(true))
-      setLocale(nextLocale)
-      setHeadingPulse((prev) => ({
-        identity: (prev.identity ?? 0) + 1,
-        builds: (prev.builds ?? 0) + 1,
-        stack: (prev.stack ?? 0) + 1,
-        zavero: (prev.zavero ?? 0) + 1,
-        console: (prev.console ?? 0) + 1,
-      }))
-      langTimerRef.current = window.setTimeout(() => {
-        setLangBanner(null)
-        setIsLangMorphing(false)
-      }, 580)
-    },
-    [locale],
-  )
+  const t = PORTFOLIO_COPY
 
   // Automatic ~5s cinematic glitch preloader (no click required)
   useEffect(() => {
@@ -380,7 +321,7 @@ export function Fr3onPortfolio() {
   const revealDelay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as React.CSSProperties
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="relative min-h-screen bg-[#050505] text-[#f4f4f2]">
+    <div dir="ltr" className="relative min-h-screen bg-[#050505] text-[#f4f4f2]">
       {/* ══════════════════════ AUTO CINEMATIC GLITCH PRELOADER ══════════════════════ */}
       {introStage !== "done" && (
         <div
@@ -406,7 +347,7 @@ export function Fr3onPortfolio() {
             </div>
 
             <div className="font-display text-4xl font-extrabold tracking-[0.16em] uppercase sm:text-5xl">
-              <ScrambleHeading text="FR3ON" triggerKey={Math.floor(introPercent / 25)} locale="en" />
+              <ScrambleHeading text="FR3ON" triggerKey={Math.floor(introPercent / 25)} />
             </div>
 
             <p className="mt-2 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
@@ -425,16 +366,6 @@ export function Fr3onPortfolio() {
                 />
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* ══════════════════════ LANGUAGE GLITCH SWITCH OVERLAY ══════════════════════ */}
-      {langBanner && (
-        <div key={langBanner.id} className="lang-warp-overlay" aria-hidden="true">
-          <div className="flex items-center gap-3 border border-white/60 bg-[#050505]/95 px-7 py-3 font-mono text-xs font-bold tracking-[0.26em] text-[#f4f4f2] uppercase shadow-[0_0_48px_rgba(244,244,242,0.28)]">
-            <Languages className="h-4 w-4" />
-            <span>{langBanner.label}</span>
           </div>
         </div>
       )}
@@ -531,41 +462,8 @@ export function Fr3onPortfolio() {
             })}
           </nav>
 
-          {/* Actions: Language Switcher + Audio Track + Socials + Mobile Drawer */}
+          {/* Actions: Audio Track + Socials + Mobile Drawer */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Animated Segmented EN / AR Switcher */}
-            <div
-              dir="ltr"
-              className="relative grid h-10 grid-cols-2 border border-white/25 bg-[#0a0a0a]/90 p-0.5 font-mono text-[10px] tracking-[0.14em]"
-              role="group"
-              aria-label="Language switcher"
-            >
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] bg-[#f4f4f2] transition-transform duration-300 ease-out ${
-                  locale === "ar" ? "translate-x-full" : "translate-x-0"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => switchLocale("en")}
-                className={`relative z-10 px-2.5 font-semibold transition-colors duration-200 ${
-                  locale === "en" ? "text-[#050505]" : "text-neutral-300 hover:text-white"
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => switchLocale("ar")}
-                className={`relative z-10 px-2.5 font-semibold transition-colors duration-200 ${
-                  locale === "ar" ? "text-[#050505]" : "text-neutral-300 hover:text-white"
-                }`}
-              >
-                AR
-              </button>
-            </div>
-
             <button
               onClick={() => racingAudio.togglePlay()}
               className={`flex h-10 items-center gap-2 border px-2.5 font-mono text-[10px] tracking-[0.14em] uppercase sm:px-3 ${
@@ -679,7 +577,7 @@ export function Fr3onPortfolio() {
 
       <main
         id="top"
-        className={`relative z-10 w-full min-w-0 ${isLangMorphing ? "lang-morph-flash" : ""} ${
+        className={`relative z-10 w-full min-w-0 ${
           warpedSectionId === "top" ? "section-warp-target" : ""
         } ${prankShaking ? "prank-screen-shake" : ""}`}
       >
@@ -719,9 +617,7 @@ export function Fr3onPortfolio() {
 
               <h1
                 dir="ltr"
-                className={`font-display glitch-title max-w-full text-[clamp(2.75rem,12.5vw,4.5rem)] font-extrabold leading-[0.86] tracking-[-0.04em] uppercase lg:text-[clamp(3.8rem,6.4vw,6.8rem)] ${
-                  isRtl ? "text-right" : "text-left"
-                }`}
+                className="font-display glitch-title max-w-full text-left text-[clamp(2.75rem,12.5vw,4.5rem)] font-extrabold leading-[0.86] tracking-[-0.04em] uppercase lg:text-[clamp(3.8rem,6.4vw,6.8rem)]"
                 data-text="FR3ON"
               >
                 <span className="text-[#f4f4f2]">FR</span>
@@ -841,7 +737,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 01 // IDENTITY (NO PORTRAIT IMAGE + AGE 17 + ROBLOX QA) ══════════════════════ */}
         <section
           id="identity"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/95 md:bg-[#050505]/92 md:backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 ${
             warpedSectionId === "identity" ? "section-warp-target" : ""
           }`}
         >
@@ -859,7 +755,6 @@ export function Fr3onPortfolio() {
                   <ScrambleHeading
                     text={t.identity.heading}
                     triggerKey={headingPulse.identity ?? 0}
-                    locale={locale}
                   />
                 </h2>
               </div>
@@ -923,7 +818,7 @@ export function Fr3onPortfolio() {
                   <blockquote
                     data-reveal="right"
                     style={revealDelay(110)}
-                    className={`border-[#f4f4f2] ${isRtl ? "border-r-2 pr-5 sm:pr-7" : "border-l-2 pl-5 sm:pl-7"}`}
+                    className="border-l-2 border-[#f4f4f2] pl-5 sm:pl-7"
                   >
                     <p className="font-display text-2xl font-bold leading-tight tracking-tight text-[#f4f4f2] uppercase sm:text-4xl">
                       &ldquo;{t.identity.motto}&rdquo;
@@ -1006,7 +901,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 02 // COMPACT BUILDS SHOWCASE (FULL COLOR FROM START) ══════════════════════ */}
         <section
           id="builds"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/96 md:bg-[#060606]/94 md:backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/96 ${
             warpedSectionId === "builds" ? "section-warp-target" : ""
           }`}
         >
@@ -1024,7 +919,6 @@ export function Fr3onPortfolio() {
                   <ScrambleHeading
                     text={t.builds.heading}
                     triggerKey={headingPulse.builds ?? 0}
-                    locale={locale}
                   />
                 </h2>
               </div>
@@ -1081,7 +975,7 @@ export function Fr3onPortfolio() {
               style={revealDelay(120)}
               className="border-x border-b border-white/20 bg-[#080808] p-4 sm:p-6"
             >
-              <div key={`${selectedProject.id}-${locale}`} className="glitch-swap-in grid items-center gap-6 lg:grid-cols-12">
+              <div key={selectedProject.id} className="glitch-swap-in grid items-center gap-6 lg:grid-cols-12">
                 {/* Full Real-Color Project Artwork */}
                 <div className="min-w-0 lg:col-span-7">
                   <div className="relative aspect-[16/9] w-full overflow-hidden border border-white/20 bg-[#111111]">
@@ -1184,7 +1078,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 03 // TECH STACK MATRIX ══════════════════════ */}
         <section
           id="stack"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 md:bg-[#050505]/94 md:backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 ${
             warpedSectionId === "stack" ? "section-warp-target" : ""
           }`}
         >
@@ -1202,7 +1096,6 @@ export function Fr3onPortfolio() {
                   <ScrambleHeading
                     text={t.stack.heading}
                     triggerKey={headingPulse.stack ?? 0}
-                    locale={locale}
                   />
                 </h2>
               </div>
@@ -1251,7 +1144,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 04 // ZAVERO STUDIO ══════════════════════ */}
         <section
           id="zavero"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/96 md:bg-[#060606]/94 md:backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#060606]/96 ${
             warpedSectionId === "zavero" ? "section-warp-target" : ""
           }`}
         >
@@ -1270,7 +1163,6 @@ export function Fr3onPortfolio() {
                     <ScrambleHeading
                       text={t.zavero.title}
                       triggerKey={headingPulse.zavero ?? 0}
-                      locale={locale}
                     />
                   </h2>
                   <p className="mt-4 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
@@ -1330,7 +1222,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ 05 // INTERACTIVE CONSOLE ══════════════════════ */}
         <section
           id="console"
-          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 md:bg-[#050505]/94 md:backdrop-blur-sm ${
+          className={`scroll-mt-16 border-t border-white/15 bg-[#050505]/96 ${
             warpedSectionId === "console" ? "section-warp-target" : ""
           }`}
         >
@@ -1348,7 +1240,6 @@ export function Fr3onPortfolio() {
                   <ScrambleHeading
                     text={t.console.heading}
                     triggerKey={headingPulse.console ?? 0}
-                    locale={locale}
                   />
                 </h2>
               </div>
@@ -1379,7 +1270,7 @@ export function Fr3onPortfolio() {
                 <span>{t.console.statusRight}</span>
               </div>
 
-              <div key={`${activeCommand}-${locale}`} className="space-y-4 p-5 sm:p-6">
+              <div key={activeCommand} className="space-y-4 p-5 sm:p-6">
                 {(activeCommand === "all" || activeCommand === "whoami") && (
                   <div className="console-line-in">
                     <div className="text-neutral-500" dir="ltr">
@@ -1504,7 +1395,6 @@ export function Fr3onPortfolio() {
         </footer>
       </main>
       <Guardian3D
-        locale={locale}
         activeChapter={activeChapter}
         introDone={introStage === "done"}
         onPrankShake={setPrankShaking}

@@ -1,12 +1,11 @@
 "use client"
 
 import { racingAudio } from "@/lib/audio"
-import type { Locale } from "@/lib/portfolio-data"
 
 /**
- * High-priority Voice & Procedural SFX Engine for the 3D Sentinel character.
- * Boosts speech & gunshot audio cleanly above background racing music via smooth ducking,
- * prevents async overlap with sequence tokens, and guarantees zero stuttering on scroll.
+ * English Voice & Procedural SFX Engine for the 3D Sentinel character.
+ * Plays crisp pre-rendered neural English voice clips boosted over ducked background music,
+ * prevents async overlap via sequence tokens, and stays permanently active.
  */
 class CharacterAudioEngine {
   private ctx: AudioContext | null = null
@@ -115,15 +114,15 @@ class CharacterAudioEngine {
     return promise
   }
 
-  /** Preload essential voice clips cleanly in the background */
-  public preloadClips(locale: Locale, clipKeys: string[]) {
+  /** Preload English voice clips cleanly in background */
+  public preloadClips(clipKeys: string[]) {
     if (typeof window === "undefined") return
     for (const key of clipKeys) {
-      void this.loadVoiceBuffer(`/media/voice/${locale}/${key}.mp3`)
+      void this.loadVoiceBuffer(`/media/voice/en/${key}.mp3`)
     }
   }
 
-  /** Crisp cyber telemetry chirp when waving, greeting, or reacting */
+  /** Crisp cyber telemetry chirp */
   public playServoChirp(pitch = 560) {
     const out = this.getOutputNode()
     const ctx = this.ctx
@@ -147,7 +146,7 @@ class CharacterAudioEngine {
     osc.stop(now + 0.15)
   }
 
-  /** Metallic slide rack sound when the 3D character draws & cocks the pistol */
+  /** Metallic pistol slide rack sound */
   public playCockGun() {
     this.beginDuck(2600)
     const out = this.getOutputNode()
@@ -173,7 +172,7 @@ class CharacterAudioEngine {
     })
   }
 
-  /** Punchy gunshot crack + low-end boom louder than music */
+  /** Punchy gunshot crack + low-end boom */
   public playGunshot() {
     this.beginDuck(3400)
     const out = this.getOutputNode()
@@ -221,7 +220,7 @@ class CharacterAudioEngine {
     sub.stop(now + 0.32)
   }
 
-  /** Dramatic flatline monitor tone during the fake death overlay */
+  /** Dramatic flatline tone during fake death screen */
   public playFlatline() {
     this.beginDuck(3000)
     const out = this.getOutputNode()
@@ -245,7 +244,7 @@ class CharacterAudioEngine {
     osc.stop(now + 1.8)
   }
 
-  /** Playful glitch rewind chime when revealing the prank */
+  /** Playful rewind chime on prank reveal */
   public playPrankRewind() {
     this.beginDuck(3400)
     const out = this.getOutputNode()
@@ -288,10 +287,8 @@ class CharacterAudioEngine {
     }
   }
 
-  /**
-   * Speaks dialogue aloud cleanly in clear Arabic or English above ducked background music.
-   */
-  public speak(text: string, locale: Locale, clipKey?: string) {
+  /** Speaks English dialogue aloud clearly above ducked background music */
+  public speak(text: string, clipKey?: string) {
     if (typeof window === "undefined") return
     const seq = ++this.speechSeq
     this.stopCurrentSpeech()
@@ -299,15 +296,15 @@ class CharacterAudioEngine {
     this.beginDuck(4500)
 
     if (clipKey) {
-      const url = `/media/voice/${locale}/${clipKey}.mp3`
-      void this.playVoiceClipUrl(url, text, locale, seq)
+      const url = `/media/voice/en/${clipKey}.mp3`
+      void this.playVoiceClipUrl(url, text, seq)
       return
     }
 
-    this.speakWithSpeechApi(text, locale, seq)
+    this.speakWithSpeechApi(text, seq)
   }
 
-  private async playVoiceClipUrl(url: string, fallbackText: string, locale: Locale, seq: number) {
+  private async playVoiceClipUrl(url: string, fallbackText: string, seq: number) {
     const out = this.getOutputNode()
     const ctx = this.ctx
     if (ctx && out) {
@@ -353,12 +350,12 @@ class CharacterAudioEngine {
       return
     } catch {
       if (seq === this.speechSeq) {
-        this.speakWithSpeechApi(fallbackText, locale, seq)
+        this.speakWithSpeechApi(fallbackText, seq)
       }
     }
   }
 
-  private speakWithSpeechApi(text: string, locale: Locale, seq: number) {
+  private speakWithSpeechApi(text: string, seq: number) {
     if (seq !== this.speechSeq || typeof window === "undefined" || !("speechSynthesis" in window)) {
       this.endDuck()
       return
@@ -369,15 +366,14 @@ class CharacterAudioEngine {
       if (synth.paused) synth.resume()
 
       const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = locale === "ar" ? "ar-SA" : "en-US"
-      utterance.rate = 1.0
+      utterance.lang = "en-US"
+      utterance.rate = 1.02
       utterance.pitch = 0.94
       utterance.volume = 1
 
       const voices = synth.getVoices()
       if (voices.length) {
-        const prefix = locale === "ar" ? "ar" : "en"
-        const match = voices.find((v) => v.lang.toLowerCase().startsWith(prefix))
+        const match = voices.find((v) => v.lang.toLowerCase().startsWith("en"))
         if (match) utterance.voice = match
       }
 

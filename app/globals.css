@@ -67,7 +67,7 @@ body.copy-protected * {
   }
 }
 
-/* Full-bleed responsive racing video framing (composited layer for smooth scrolling) */
+/* Full-bleed responsive racing video framing (GPU-composited layer) */
 .race-video-media {
   width: 100%;
   height: 100%;
@@ -80,12 +80,12 @@ body.copy-protected * {
 
 @media (max-width: 900px), (orientation: portrait) {
   .race-video-media {
-    object-position: 44% 48%;
-    filter: grayscale(1) contrast(1.2) brightness(0.72);
+    object-position: center 48%;
+    filter: grayscale(1) contrast(1.16) brightness(0.72);
   }
 }
 
-/* Custom angular cyber-chevron cursor (desktop mouse only; never on touchscreens) */
+/* Custom angular cyber-chevron cursor (desktop fine pointer only; never on touchscreens) */
 html.custom-cursor-active,
 html.custom-cursor-active * {
   cursor: none !important;
@@ -113,12 +113,11 @@ html.custom-cursor-active * {
   display: block;
   transform-origin: 2px 2px;
   filter: drop-shadow(0 0 6px rgba(244, 244, 242, 0.55));
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), filter 0.14s ease;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .custom-cursor-pointer.is-hovering .custom-cursor-svg {
   transform: scale(1.18) skewX(-6deg);
-  filter: drop-shadow(-2px 0 0 rgba(244, 244, 242, 0.7)) drop-shadow(2px 0 0 rgba(255, 255, 255, 0.35));
 }
 
 .custom-cursor-pointer.is-pressed .custom-cursor-svg {
@@ -143,12 +142,12 @@ html.custom-cursor-active * {
   background-size: 64px 64px;
 }
 
-/* Subtle CRT / glitch scanline overlay (animated on desktop, lightweight static on touch) */
+/* Subtle CRT scanline overlay (static on touch/low-power for maximum 60fps scroll smoothness) */
 .glitch-scanlines {
   background-image: repeating-linear-gradient(
     0deg,
-    rgba(255, 255, 255, 0.03) 0px,
-    rgba(255, 255, 255, 0.03) 1px,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
     transparent 1px,
     transparent 3px
   );
@@ -156,7 +155,7 @@ html.custom-cursor-active * {
 
 @media (pointer: fine) and (min-width: 901px) {
   .glitch-scanlines {
-    animation: scanline-drift 9s linear infinite;
+    animation: scanline-drift 10s linear infinite;
   }
 }
 
@@ -169,7 +168,7 @@ html.custom-cursor-active * {
   }
 }
 
-/* Glitch text layer with continuous subtle chromatic/slice burst */
+/* Glitch text layer (desktop effect; static crisp typography on weak/touch devices) */
 .glitch-title {
   position: relative;
   display: inline-block;
@@ -184,77 +183,61 @@ html.custom-cursor-active * {
   opacity: 0;
 }
 
-.glitch-title::before {
-  color: #f4f4f2;
-  text-shadow: -2px 0 rgba(255, 255, 255, 0.85);
-  animation: glitch-slice-top 4.4s infinite steps(1, end);
-}
+@media (pointer: fine) and (min-width: 901px) {
+  .glitch-title::before {
+    color: #f4f4f2;
+    text-shadow: -2px 0 rgba(255, 255, 255, 0.85);
+    animation: glitch-slice-top 4.6s infinite steps(1, end);
+  }
 
-.glitch-title::after {
-  color: #cfcfcd;
-  text-shadow: 2px 0 rgba(255, 255, 255, 0.6);
-  animation: glitch-slice-bottom 4.4s infinite steps(1, end);
+  .glitch-title::after {
+    color: #cfcfcd;
+    text-shadow: 2px 0 rgba(255, 255, 255, 0.6);
+    animation: glitch-slice-bottom 4.6s infinite steps(1, end);
+  }
 }
 
 @keyframes glitch-slice-top {
   0%,
-  86%,
+  88%,
   100% {
     opacity: 0;
     transform: translate3d(0, 0, 0);
-    clip-path: inset(0 0 100% 0);
-  }
-  87% {
-    opacity: 0.9;
-    transform: translate3d(-4px, -1px, 0);
-    clip-path: inset(10% 0 68% 0);
   }
   89% {
     opacity: 0.85;
-    transform: translate3d(4px, 1px, 0);
-    clip-path: inset(42% 0 34% 0);
+    transform: translate3d(-3px, -1px, 0);
   }
   91% {
-    opacity: 0.7;
-    transform: translate3d(-3px, 0, 0);
-    clip-path: inset(65% 0 12% 0);
+    opacity: 0.75;
+    transform: translate3d(3px, 1px, 0);
   }
   93% {
     opacity: 0;
-    clip-path: inset(0 0 100% 0);
   }
 }
 
 @keyframes glitch-slice-bottom {
   0%,
-  85%,
+  87%,
   100% {
     opacity: 0;
     transform: translate3d(0, 0, 0);
-    clip-path: inset(100% 0 0 0);
-  }
-  88% {
-    opacity: 0.85;
-    transform: translate3d(5px, 1px, 0);
-    clip-path: inset(58% 0 18% 0);
   }
   90% {
-    opacity: 0.9;
-    transform: translate3d(-4px, -1px, 0);
-    clip-path: inset(22% 0 56% 0);
+    opacity: 0.8;
+    transform: translate3d(4px, 1px, 0);
   }
   92% {
-    opacity: 0.6;
-    transform: translate3d(2px, 0, 0);
-    clip-path: inset(76% 0 6% 0);
+    opacity: 0.75;
+    transform: translate3d(-3px, -1px, 0);
   }
   94% {
     opacity: 0;
-    clip-path: inset(100% 0 0 0);
   }
 }
 
-/* Automatic cinematic glitch preloader curtains */
+/* Automatic cinematic preloader curtains (GPU-only transform + opacity for instant mobile response) */
 .intro-gate {
   position: fixed;
   inset: 0;
@@ -275,7 +258,7 @@ html.custom-cursor-active * {
   right: 0;
   height: 50.5%;
   background: #050505;
-  transition: transform 0.72s cubic-bezier(0.83, 0, 0.17, 1);
+  transition: transform 0.62s cubic-bezier(0.83, 0, 0.17, 1);
   will-change: transform;
 }
 
@@ -300,39 +283,31 @@ html.custom-cursor-active * {
 .intro-core {
   position: relative;
   z-index: 2;
-  transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s ease;
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .intro-gate.is-exiting .intro-core {
   opacity: 0;
-  transform: scale(1.06) skewX(-4deg);
-  filter: blur(8px);
+  transform: scale(1.04) translate3d(0, -8px, 0);
 }
 
 .intro-glitch-flicker {
-  animation: intro-flicker 0.6s steps(2, end) infinite alternate;
+  animation: intro-flicker 0.8s steps(2, end) infinite alternate;
 }
 
 @keyframes intro-flicker {
   0% {
     opacity: 0.92;
-    transform: translate3d(0, 0, 0);
   }
-  40% {
-    opacity: 1;
-    transform: translate3d(-1px, 0, 0);
-  }
-  70% {
-    opacity: 0.78;
-    transform: translate3d(2px, 0, 0);
+  50% {
+    opacity: 0.72;
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Dramatic Navbar Click Glitch-Portal Transfer */
+/* Navbar Click Glitch-Portal Transfer */
 .nav-warp-flash {
   position: fixed;
   inset: 0;
@@ -343,16 +318,8 @@ html.custom-cursor-active * {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(244, 244, 242, 0.05) 0px,
-      rgba(244, 244, 242, 0.05) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    rgba(5, 5, 5, 0.9);
-  animation: nav-portal-anim 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: rgba(5, 5, 5, 0.92);
+  animation: nav-portal-anim 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .nav-warp-flash::before,
@@ -363,17 +330,16 @@ html.custom-cursor-active * {
   right: 0;
   height: 2px;
   background: #f4f4f2;
-  box-shadow: 0 0 24px rgba(244, 244, 242, 0.9);
 }
 
 .nav-warp-flash::before {
   top: 28%;
-  animation: warp-line-left 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: warp-line-left 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .nav-warp-flash::after {
   bottom: 28%;
-  animation: warp-line-right 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: warp-line-right 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .nav-warp-bar {
@@ -390,7 +356,7 @@ html.custom-cursor-active * {
   inset: 0;
   background: #f4f4f2;
   transform-origin: left;
-  animation: nav-bar-fill 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: nav-bar-fill 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes nav-bar-fill {
@@ -405,266 +371,174 @@ html.custom-cursor-active * {
 @keyframes nav-portal-anim {
   0% {
     opacity: 0;
-    clip-path: inset(46% 0 46% 0);
+    transform: scaleY(0.88);
   }
   18% {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
+    transform: scaleY(1);
   }
-  68% {
+  72% {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
+    transform: scaleY(1);
   }
   100% {
     opacity: 0;
-    clip-path: inset(0 0 100% 0);
+    transform: scaleY(1.04);
   }
 }
 
 @keyframes warp-line-left {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
 }
 
 @keyframes warp-line-right {
   0% {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
   100% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
-/* Dramatic Language Switch Glitch Overlay & Morph */
-.lang-warp-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(244, 244, 242, 0.06) 0px,
-      rgba(244, 244, 242, 0.06) 2px,
-      transparent 2px,
-      transparent 6px
-    ),
-    rgba(5, 5, 5, 0.72);
-  animation: lang-warp-burst 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.lang-warp-overlay::before,
-.lang-warp-overlay::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: #f4f4f2;
-  box-shadow: 0 0 26px rgba(244, 244, 242, 0.9);
-}
-
-.lang-warp-overlay::before {
-  top: 38%;
-  animation: warp-line-left 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.lang-warp-overlay::after {
-  bottom: 38%;
-  animation: warp-line-right 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes lang-warp-burst {
-  0% {
-    opacity: 0;
-    clip-path: inset(50% 0 50% 0);
-    backdrop-filter: blur(0px);
-  }
-  25% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    backdrop-filter: blur(6px);
-  }
-  70% {
-    opacity: 0.95;
-    clip-path: inset(4% 0 4% 0);
-  }
-  100% {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    backdrop-filter: blur(0px);
-  }
-}
-
-.lang-morph-flash {
-  animation: lang-content-morph 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes lang-content-morph {
-  0% {
-    opacity: 0.35;
-    filter: blur(5px) contrast(1.3);
-    transform: translate3d(-4px, 0, 0);
-  }
-  35% {
-    opacity: 0.85;
-    filter: blur(1px) contrast(1.15);
-    transform: translate3d(3px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0) contrast(1);
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Diverse Bidirectional Scroll Appear & Disappear Animation Engine (8 Distinct Styles) */
+/* Diverse Bidirectional Scroll Reveal Engine (Pure GPU transform + opacity for 60fps everywhere) */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 44px, 0) scale(0.94);
-  clip-path: inset(0 0 26% 0);
+  transform: translate3d(0, 34px, 0) scale(0.96);
   transition:
-    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
-    clip-path 0.58s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.48s ease;
+    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease;
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform, clip-path;
 }
 
 /* 1. Enter from Left */
 [data-reveal="left"] {
-  transform: translate3d(-76px, 0, 0) skewX(6deg);
-  clip-path: inset(0 38% 0 0);
+  transform: translate3d(-52px, 0, 0) skewX(4deg);
 }
 
 /* 2. Enter from Right */
 [data-reveal="right"] {
-  transform: translate3d(76px, 0, 0) skewX(-6deg);
-  clip-path: inset(0 0 0 38%);
+  transform: translate3d(52px, 0, 0) skewX(-4deg);
 }
 
 /* 3. Drop from Top */
 [data-reveal="top"] {
-  transform: translate3d(0, -64px, 0) scale(1.06);
-  clip-path: inset(32% 0 0 0);
+  transform: translate3d(0, -44px, 0) scale(1.04);
 }
 
 /* 4. Rise from Bottom */
 [data-reveal="bottom"] {
-  transform: translate3d(0, 68px, 0) scale(0.92);
-  clip-path: inset(0 0 32% 0);
+  transform: translate3d(0, 48px, 0) scale(0.94);
 }
 
-/* 5. Blood-Splice Crimson Reveal ("يظهر من دم") */
+/* 5. Blood-Splice Crimson Reveal (lightweight crimson border/flash over GPU transform) */
 [data-reveal="blood"] {
-  position: relative;
-  transform: scale(0.86) translate3d(0, 20px, 0);
-  clip-path: circle(0% at 50% 50%);
-  box-shadow: inset 0 0 40px rgba(220, 20, 45, 0.55);
+  transform: scale(0.88) translate3d(0, 18px, 0);
 }
 
 [data-reveal="blood"][data-visible="true"] {
-  animation: blood-bloom-reveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: blood-crimson-pop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes blood-bloom-reveal {
+@keyframes blood-crimson-pop {
   0% {
-    opacity: 0.15;
-    clip-path: circle(8% at 50% 50%);
-    box-shadow: inset 0 0 70px rgba(225, 18, 42, 0.95), 0 0 36px rgba(225, 18, 42, 0.55);
-    filter: contrast(1.4) saturate(1.4);
+    opacity: 0.2;
+    transform: scale(0.9) translate3d(0, 16px, 0);
+    outline: 2px solid rgba(235, 28, 46, 0.9);
   }
-  48% {
+  45% {
     opacity: 1;
-    clip-path: circle(72% at 50% 50%);
-    box-shadow: inset 0 0 35px rgba(210, 16, 38, 0.6), 0 0 22px rgba(210, 16, 38, 0.25);
+    transform: scale(1.02) translate3d(0, 0, 0);
+    outline: 2px solid rgba(220, 20, 38, 0.65);
   }
   100% {
     opacity: 1;
-    clip-path: circle(140% at 50% 50%);
-    box-shadow: inset 0 0 0 rgba(220, 20, 45, 0), 0 0 0 transparent;
-    filter: contrast(1) saturate(1);
+    transform: scale(1) translate3d(0, 0, 0);
+    outline: 0 solid transparent;
   }
 }
 
-/* 6. Crazy 3D Glitch Flip-Jitter Reveal ("يحمل بطريقة مجنونة") */
+/* 6. Crazy 3D Glitch Flip Reveal (Pure GPU transform + opacity) */
 [data-reveal="crazy"] {
-  transform: perspective(900px) rotateX(24deg) rotateZ(-4deg) scale(0.82) translate3d(0, 32px, 0);
-  clip-path: polygon(0 15%, 100% 0, 100% 85%, 0 100%);
+  transform: perspective(800px) rotateX(18deg) rotateZ(-3deg) scale(0.86) translate3d(0, 24px, 0);
 }
 
 [data-reveal="crazy"][data-visible="true"] {
-  animation: crazy-glitch-snap 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: crazy-glitch-snap 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes crazy-glitch-snap {
   0% {
     opacity: 0;
-    transform: perspective(900px) rotateX(24deg) rotateZ(-4deg) scale(0.82);
+    transform: perspective(800px) rotateX(18deg) rotateZ(-3deg) scale(0.86);
   }
-  35% {
-    opacity: 0.9;
-    transform: perspective(900px) rotateX(-6deg) rotateZ(2deg) scale(1.04) translate3d(-6px, 0, 0);
-    filter: contrast(1.5) brightness(1.3);
+  38% {
+    opacity: 0.92;
+    transform: perspective(800px) rotateX(-5deg) rotateZ(2deg) scale(1.03) translate3d(-4px, 0, 0);
   }
-  65% {
-    transform: perspective(900px) rotateX(2deg) rotateZ(-1deg) scale(0.99) translate3d(4px, 0, 0);
+  70% {
+    transform: perspective(800px) rotateX(2deg) rotateZ(-1deg) scale(0.99) translate3d(3px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: perspective(900px) rotateX(0deg) rotateZ(0deg) scale(1) translate3d(0, 0, 0);
-    filter: contrast(1) brightness(1);
+    transform: perspective(800px) rotateX(0deg) rotateZ(0deg) scale(1) translate3d(0, 0, 0);
   }
 }
 
-/* 7. Cyber Blade Horizontal Slice Reveal */
+/* 7. Cyber Blade Slide Reveal */
 [data-reveal="slice"] {
-  transform: scale(1.03);
-  clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%);
+  transform: translate3d(0, 22px, 0) scaleY(0.82);
 }
 
-/* 8. Warp Zoom-Out Reveal */
+/* 8. Warp Zoom Reveal */
 [data-reveal="zoom"] {
-  transform: scale(1.14);
-  clip-path: inset(8% 8% 8% 8%);
+  transform: scale(1.09);
 }
 
 [data-reveal="glitch"] {
-  transform: translate3d(0, 30px, 0) scale(0.94);
-  clip-path: inset(18% 0 18% 0);
+  transform: translate3d(-12px, 20px, 0) scale(0.95);
 }
 
 [data-reveal][data-visible="false"] {
   transition-delay: 0ms !important;
-  transition-duration: 0.34s;
+  transition-duration: 0.28s;
 }
 
 [data-reveal][data-visible="true"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
-  clip-path: inset(0 0 0 0);
+  transform: translate3d(0, 0, 0) scale(1) scaleY(1) skewX(0deg);
 }
 
-/* Screen shake & Gunshot Prank Overlay */
+/* Mobile & weak GPU safeguards: zero backdrop-filter over video, snappy transitions */
+@media (max-width: 900px), (pointer: coarse) {
+  [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-reveal] {
+    transition-duration: 0.32s;
+  }
+  .glitch-swap-in {
+    animation-duration: 0.24s;
+  }
+}
+
+/* Screen shake & Gunshot Prank Overlays */
 .prank-screen-shake {
-  animation: screen-recoil-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: screen-recoil-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 @keyframes screen-recoil-shake {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  15% { transform: translate3d(-12px, 8px, 0) rotate(-0.8deg); }
-  30% { transform: translate3d(10px, -10px, 0) rotate(0.8deg); }
-  45% { transform: translate3d(-8px, 6px, 0); }
-  65% { transform: translate3d(6px, -4px, 0); }
-  85% { transform: translate3d(-3px, 2px, 0); }
+  15% { transform: translate3d(-10px, 6px, 0); }
+  30% { transform: translate3d(8px, -8px, 0); }
+  50% { transform: translate3d(-6px, 4px, 0); }
+  75% { transform: translate3d(4px, -3px, 0); }
 }
 
 .prank-death-overlay {
@@ -673,22 +547,18 @@ html.custom-cursor-active * {
   z-index: 140;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at center, rgba(135, 8, 24, 0.84) 0%, rgba(12, 2, 4, 0.96) 75%);
-  animation: death-flash-in 0.42s ease-out forwards;
+  background: radial-gradient(circle at center, rgba(135, 8, 24, 0.86) 0%, rgba(8, 2, 4, 0.97) 75%);
+  animation: death-flash-in 0.35s ease-out forwards;
 }
 
 @keyframes death-flash-in {
   0% {
     opacity: 0;
-    filter: brightness(2.4) contrast(2);
-  }
-  25% {
-    opacity: 1;
-    filter: brightness(1.3) contrast(1.4);
+    transform: scale(1.03);
   }
   100% {
     opacity: 1;
-    filter: brightness(1) contrast(1);
+    transform: scale(1);
   }
 }
 
@@ -699,99 +569,77 @@ html.custom-cursor-active * {
   pointer-events: none;
   display: grid;
   place-items: center;
-  background: rgba(5, 5, 5, 0.48);
-  animation: jk-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: rgba(5, 5, 5, 0.56);
+  animation: jk-pop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes jk-pop {
-  0% { opacity: 0; transform: scale(1.1); }
-  25% { opacity: 1; transform: scale(0.98); }
+  0% { opacity: 0; transform: scale(1.06); }
   100% { opacity: 1; transform: scale(1); }
-}
-
-@media (max-width: 900px), (pointer: coarse) {
-  .lang-morph-flash {
-    animation-duration: 0.34s;
-  }
-  .glitch-swap-in {
-    animation-duration: 0.32s;
-  }
 }
 
 /* Animated target section pulse when navigated via navbar */
 .section-warp-target {
-  animation: section-glitch-arrive 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: section-glitch-arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes section-glitch-arrive {
   0% {
-    transform: translate3d(-6px, 0, 0);
-    filter: brightness(1.35) contrast(1.25);
+    transform: translate3d(-5px, 0, 0);
   }
-  25% {
-    transform: translate3d(5px, 0, 0);
-  }
-  50% {
-    transform: translate3d(-3px, 0, 0);
+  40% {
+    transform: translate3d(4px, 0, 0);
   }
   100% {
     transform: translate3d(0, 0, 0);
-    filter: brightness(1) contrast(1);
   }
 }
 
-/* Glitch animated switch reveal for projects & console output */
+/* Glitch animated switch reveal for projects & console output (GPU-only) */
 .glitch-swap-in {
-  animation: glitch-swap 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: glitch-swap 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes glitch-swap {
   0% {
     opacity: 0;
-    transform: translate3d(-8px, 8px, 0) scale(0.985);
-    clip-path: inset(0 0 38% 0);
-    filter: blur(4px) contrast(1.4);
+    transform: translate3d(-8px, 6px, 0) scale(0.985);
   }
-  45% {
+  50% {
     opacity: 0.9;
-    transform: translate3d(4px, 0, 0);
-    clip-path: inset(6% 0 8% 0);
+    transform: translate3d(3px, 0, 0);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 0 0 0);
-    filter: blur(0) contrast(1);
   }
 }
 
 /* Staggered console lines enter */
 .console-line-in {
-  animation: console-reveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: console-reveal 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .console-line-in:nth-child(2) {
-  animation-delay: 55ms;
+  animation-delay: 45ms;
 }
 .console-line-in:nth-child(3) {
-  animation-delay: 110ms;
+  animation-delay: 90ms;
 }
 .console-line-in:nth-child(4) {
-  animation-delay: 165ms;
+  animation-delay: 135ms;
 }
 .console-line-in:nth-child(5) {
-  animation-delay: 220ms;
+  animation-delay: 180ms;
 }
 
 @keyframes console-reveal {
   from {
     opacity: 0;
-    transform: translate3d(-12px, 0, 0);
-    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-10px, 0, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -801,10 +649,9 @@ html.custom-cursor-active * {
   overflow: hidden;
   isolation: isolate;
   transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.24s ease,
-    box-shadow 0.24s ease,
-    color 0.24s ease;
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .glitch-btn::before {
@@ -814,7 +661,7 @@ html.custom-cursor-active * {
   z-index: -1;
   background: #f4f4f2;
   transform: translate3d(-101%, 0, 0);
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glitch-btn:hover::before,
@@ -826,7 +673,6 @@ html.custom-cursor-active * {
 .glitch-btn:focus-visible {
   color: #050505 !important;
   border-color: #f4f4f2;
-  box-shadow: 0 0 24px rgba(244, 244, 242, 0.16);
 }
 
 .glitch-btn:active {
@@ -838,9 +684,8 @@ html.custom-cursor-active * {
   overflow: hidden;
   isolation: isolate;
   transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.25s ease,
-    background-color 0.25s ease;
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease;
 }
 
 .glitch-btn-solid::after {
@@ -852,7 +697,7 @@ html.custom-cursor-active * {
   width: 35%;
   background: linear-gradient(90deg, transparent, rgba(5, 5, 5, 0.22), transparent);
   transform: skewX(-20deg);
-  transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glitch-btn-solid:hover::after {
@@ -861,7 +706,6 @@ html.custom-cursor-active * {
 
 .glitch-btn-solid:hover {
   transform: translate3d(0, -2px, 0);
-  box-shadow: 0 10px 28px rgba(244, 244, 242, 0.2);
 }
 
 .glitch-btn-solid:active {
@@ -874,8 +718,8 @@ html.custom-cursor-active * {
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 0.36s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.28s ease;
+    grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.24s ease;
 }
 
 .mobile-drawer.is-open {
@@ -888,25 +732,25 @@ html.custom-cursor-active * {
 }
 
 .mobile-drawer.is-open .mobile-drawer-item {
-  animation: drawer-item-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawer-item-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .mobile-drawer.is-open .mobile-drawer-item:nth-child(2) {
-  animation-delay: 45ms;
+  animation-delay: 40ms;
 }
 .mobile-drawer.is-open .mobile-drawer-item:nth-child(3) {
-  animation-delay: 90ms;
+  animation-delay: 80ms;
 }
 .mobile-drawer.is-open .mobile-drawer-item:nth-child(4) {
-  animation-delay: 135ms;
+  animation-delay: 120ms;
 }
 .mobile-drawer.is-open .mobile-drawer-item:nth-child(5) {
-  animation-delay: 180ms;
+  animation-delay: 160ms;
 }
 
 @keyframes drawer-item-in {
   from {
     opacity: 0;
-    transform: translate3d(-14px, 0, 0);
+    transform: translate3d(-12px, 0, 0);
   }
   to {
     opacity: 1;
@@ -914,7 +758,7 @@ html.custom-cursor-active * {
   }
 }
 
-/* Minimalist audio visualizer bars inside the header track control */
+/* Minimalist audio visualizer bars inside header */
 @keyframes eq-pulse {
   0%,
   100% {
@@ -967,6 +811,6 @@ html.custom-cursor-active * {
 
 @keyframes monolith-sweep {
   to {
-    transform: translateX(340%);
+    transform: translate3d(340%, 0, 0);
   }
 }

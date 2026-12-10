@@ -1,7 +1,8 @@
 "use client"
 
-// Synchronized Multi-Track Racing Audio & Video Pair Manager for FR3ON
-// Picks a random song + matching racing video on every visit and advances cleanly on track end.
+// Synchronized Night Highway Multi-Car Video & Trap Racing Audio Pairs for FR3ON
+// Starts a random pair on each visit, advances to next random pair on track end,
+// and maximizes mobile autoplay compatibility with synchronous gesture unlock + ducking.
 
 export interface RacingMediaPair {
   id: string
@@ -13,32 +14,32 @@ export interface RacingMediaPair {
 
 export const RACING_MEDIA_PAIRS: RacingMediaPair[] = [
   {
-    id: "pair-1",
-    audioSrc: "/media/racing-track.mp3",
-    videoSrc: "/media/racing-bg.mp4",
+    id: "night-1",
+    audioSrc: "/media/racing-trap-1.mp3",
+    videoSrc: "/media/racing-bg-night-1.mp4",
     posterSrc: "/media/racing-poster.jpg",
-    title: "TRAP ELECTRO",
+    title: "MIDNIGHT HIGHWAY",
   },
   {
-    id: "pair-2",
-    audioSrc: "/media/racing-track-2.mp3",
-    videoSrc: "/media/racing-bg-2.mp4",
+    id: "night-2",
+    audioSrc: "/media/racing-trap-2.mp3",
+    videoSrc: "/media/racing-bg-night-2.mp4",
     posterSrc: "/media/racing-poster.jpg",
-    title: "DAREDEVIL",
+    title: "NEED FOR SPEED",
   },
   {
-    id: "pair-3",
-    audioSrc: "/media/racing-track-3.mp3",
-    videoSrc: "/media/racing-bg-3.mp4",
+    id: "night-3",
+    audioSrc: "/media/racing-trap-3.mp3",
+    videoSrc: "/media/racing-bg-night-3.mp4",
     posterSrc: "/media/racing-poster.jpg",
-    title: "NITRO K.O.",
+    title: "THUNDER RUSH",
   },
   {
-    id: "pair-4",
-    audioSrc: "/media/racing-track-4.mp3",
-    videoSrc: "/media/racing-bg-4.mp4",
+    id: "night-4",
+    audioSrc: "/media/racing-trap-4.mp3",
+    videoSrc: "/media/racing-bg-night-4.mp4",
     posterSrc: "/media/racing-poster.jpg",
-    title: "TURBO RALLY",
+    title: "NIGHT DRIFT",
   },
 ]
 
@@ -151,11 +152,14 @@ class RacingAudioManager {
     this.notify()
 
     if (!this.userPaused) {
-      void this.audio.play().catch(() => {
-        this.autoplayBlocked = true
-        this.isPlaying = false
-        this.notify()
-      })
+      const p = this.audio.play()
+      if (p) {
+        p.catch(() => {
+          this.autoplayBlocked = true
+          this.isPlaying = false
+          this.notify()
+        })
+      }
     }
   }
 
@@ -166,64 +170,82 @@ class RacingAudioManager {
       this.refillBag(this.currentIndex)
       const initialPair = this.getCurrentPair()
 
-      this.audio = new Audio(initialPair.audioSrc)
-      this.audio.loop = false
-      this.audio.autoplay = true
-      this.audio.volume = this.targetVolume()
-      this.audio.preload = "auto"
+      const audio = new Audio(initialPair.audioSrc)
+      audio.loop = false
+      audio.autoplay = true
+      audio.volume = this.targetVolume()
+      audio.preload = "auto"
+      audio.setAttribute("playsinline", "true")
+      this.audio = audio
 
-      this.audio.addEventListener("play", () => {
+      audio.addEventListener("play", () => {
         this.isPlaying = true
         this.autoplayBlocked = false
         this.notify()
       })
 
-      this.audio.addEventListener("pause", () => {
-        // Ignore transient pause fired right before advancing src
-        if (this.audio?.ended) return
+      audio.addEventListener("pause", () => {
+        if (audio.ended) return
         this.isPlaying = false
         this.notify()
       })
 
-      this.audio.addEventListener("ended", () => {
+      audio.addEventListener("ended", () => {
         this.advanceToNextPair()
       })
 
       this.isInitialized = true
       this.notify()
 
-      const attemptAutoplay = () => {
-        if (!this.audio || this.userPaused || this.isPlaying) return
-        const p = this.audio.play()
-        if (!p) return
-        p.then(() => {
-          this.isPlaying = true
-          this.autoplayBlocked = false
-          this.notify()
-        }).catch(() => {
-          this.autoplayBlocked = true
-          this.isPlaying = false
-          this.notify()
-        })
+      const tryStartSync = () => {
+        if (!this.audio || this.userPaused) return false
+        if (!this.audio.paused) return true
+        this.audio.volume = this.targetVolume()
+        try {
+          const p = this.audio.play()
+          if (p) {
+            p.then(() => {
+              this.isPlaying = true
+              this.autoplayBlocked = false
+              this.notify()
+            }).catch(() => {
+              this.autoplayBlocked = true
+              this.isPlaying = false
+              this.notify()
+            })
+          }
+          return true
+        } catch {
+          return false
+        }
       }
 
-      attemptAutoplay()
-      this.audio.addEventListener("canplaythrough", attemptAutoplay, { once: true })
+      // Immediate desktop autoplay check + retry on ready
+      tryStartSync()
+      audio.addEventListener("canplaythrough", tryStartSync, { once: true })
       if (document.readyState !== "complete") {
-        window.addEventListener("load", attemptAutoplay, { once: true })
+        window.addEventListener("load", tryStartSync, { once: true })
       }
 
-      const gestureEvents: Array<keyof WindowEventMap> = ["pointerdown", "touchstart", "keydown", "click"]
+      // Mobile iOS Safari & Android Chrome require touchend / click / pointerup for synchronous audio activation
+      const gestureEvents: Array<keyof WindowEventMap> = [
+        "touchend",
+        "touchstart",
+        "pointerup",
+        "pointerdown",
+        "click",
+        "keydown",
+      ]
+
       const unlockAudio = () => {
         if (this.userPaused) {
           gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio, true))
           return
         }
-        void this.play().then(() => {
-          if (this.isPlaying) {
-            gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio, true))
-          }
-        })
+        tryStartSync()
+        if (this.audio && !this.audio.paused) {
+          gestureEvents.forEach((evt) => window.removeEventListener(evt, unlockAudio, true))
+        }
       }
 
       gestureEvents.forEach((evt) => {
@@ -267,7 +289,7 @@ class RacingAudioManager {
     }
   }
 
-  /** Smoothly dips racing music while the 3D character speaks or shoots, then swells back */
+  /** Smoothly dips music while the 3D character speaks or shoots */
   public setDucked(ducked: boolean) {
     if (this.ducked === ducked) return
     this.ducked = ducked

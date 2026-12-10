@@ -22,15 +22,6 @@ const inter = localFont({
   display: "swap",
 })
 
-const cairo = localFont({
-  src: [
-    { path: "./fonts/cairo-arabic.woff2", weight: "400 800", style: "normal" },
-    { path: "./fonts/cairo-latin.woff2", weight: "400 800", style: "normal" },
-  ],
-  variable: "--font-arabic",
-  display: "swap",
-})
-
 const jetbrainsMono = localFont({
   src: "./fonts/jetbrains-mono-latin.woff2",
   weight: "400 700",
@@ -91,7 +82,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark scroll-smooth ${syne.variable} ${inter.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
+      dir="ltr"
+      className={`dark scroll-smooth ${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="copy-protected bg-[#050505] font-sans text-[#f4f4f2] antialiased selection:bg-[#f4f4f2] selection:text-[#050505]">

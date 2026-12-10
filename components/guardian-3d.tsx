@@ -4,36 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { Crosshair, Skull } from "lucide-react"
 import { characterSfx } from "@/lib/character-sfx"
-import { PORTFOLIO_COPY, type Locale } from "@/lib/portfolio-data"
+import { PORTFOLIO_COPY } from "@/lib/portfolio-data"
 
 type SentinelAnim = "idle" | "wave" | "nod" | "scan" | "excited" | "aiming" | "shooting" | "laughing"
 type PrankPhase = "idle" | "warn" | "shot" | "death" | "jk"
 
-const ANIM_LABELS: Record<Locale, Record<SentinelAnim, string>> = {
-  en: {
-    idle: "ONLINE",
-    wave: "WAVING",
-    nod: "TRACKING",
-    scan: "SCANNING",
-    excited: "ALERT",
-    aiming: "ARMED",
-    shooting: "FIRING",
-    laughing: "LAUGHING",
-  },
-  ar: {
-    idle: "متصل",
-    wave: "تحية",
-    nod: "متابعة",
-    scan: "فحص",
-    excited: "تفاعل",
-    aiming: "تصويب",
-    shooting: "إطلاق نار",
-    laughing: "يضحك",
-  },
+const ANIM_LABELS: Record<SentinelAnim, string> = {
+  idle: "ONLINE",
+  wave: "WAVING",
+  nod: "TRACKING",
+  scan: "SCANNING",
+  excited: "ALERT",
+  aiming: "ARMED",
+  shooting: "FIRING",
+  laughing: "LAUGHING",
 }
 
 interface Guardian3DProps {
-  locale: Locale
   activeChapter: string
   introDone: boolean
   onPrankShake: (shaking: boolean) => void
@@ -47,9 +34,8 @@ interface BulletSpark {
   life: number
 }
 
-export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: Guardian3DProps) {
-  const t = PORTFOLIO_COPY[locale].guardian
-  const isRtl = locale === "ar"
+export function Guardian3D({ activeChapter, introDone, onPrankShake }: Guardian3DProps) {
+  const t = PORTFOLIO_COPY.guardian
 
   const mountRef = useRef<HTMLDivElement | null>(null)
   const animRef = useRef<SentinelAnim>("idle")
@@ -57,13 +43,12 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
   const scrollPulseRef = useRef(0)
   const prankPhaseRef = useRef<PrankPhase>("idle")
   const shotBurstAtRef = useRef(0)
-  const localeRef = useRef<Locale>(locale)
-  const tRef = useRef(t)
   const hasInteractedRef = useRef(false)
   const lastChapterRef = useRef(activeChapter)
   const lastPrankEndedRef = useRef(0)
   const lastAutoSpeakAtRef = useRef(0)
   const lastScanAtRef = useRef(0)
+  const pointerDownMetaRef = useRef<{ x: number; y: number; scrollY: number; time: number } | null>(null)
   const rapidClicksRef = useRef<number[]>([])
   const bubbleTimerRef = useRef<number | null>(null)
   const prankTimersRef = useRef<number[]>([])
@@ -75,8 +60,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
   const [prankPhase, setPrankPhase] = useState<PrankPhase>("idle")
   const [animState, setAnimState] = useState<SentinelAnim>("idle")
 
-  localeRef.current = locale
-  tRef.current = t
   prankPhaseRef.current = prankPhase
 
   const clearPrankTimers = useCallback(() => {
@@ -86,7 +69,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     prankTimersRef.current = []
   }, [])
 
-  const showBubble = useCallback((text: string, duration = 4200, clipKey?: string, forceSpeak = false) => {
+  const showBubble = useCallback((text: string, duration = 4000, clipKey?: string, forceSpeak = false) => {
     setSpeechText(text)
     if (bubbleTimerRef.current !== null) {
       window.clearTimeout(bubbleTimerRef.current)
@@ -96,7 +79,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     }, duration)
 
     if (forceSpeak || hasInteractedRef.current) {
-      characterSfx.speak(text, localeRef.current, clipKey)
+      characterSfx.speak(text, clipKey)
     }
   }, [])
 
@@ -127,13 +110,13 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     hasInteractedRef.current = true
     characterSfx.unlock()
 
-    // Phase 1: Tactical pistol draw + warning voice
+    // Phase 1: Tactical pistol draw + warning
     setPrankPhase("warn")
     prankPhaseRef.current = "warn"
     animRef.current = "aiming"
     setAnimState("aiming")
     characterSfx.playCockGun()
-    showBubble(tRef.current.prankWarn, 2400, "prank-warn", true)
+    showBubble(PORTFOLIO_COPY.guardian.prankWarn, 2400, "prank-warn", true)
 
     // Phase 2: Fire weapon + blowback + muzzle flash + screen shake
     const shotId = window.setTimeout(() => {
@@ -146,16 +129,16 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       onPrankShake(true)
       const shakeOffId = window.setTimeout(() => {
         onPrankShake(false)
-      }, 380)
+      }, 360)
       prankTimersRef.current.push(shakeOffId)
     }, 1350)
 
-    // Phase 3: Monochrome + crimson death screen ("لقد قتلتك!" / "I killed you!")
+    // Phase 3: Monochrome + crimson death screen ("I KILLED YOU")
     const deathId = window.setTimeout(() => {
       setPrankPhase("death")
       prankPhaseRef.current = "death"
       characterSfx.playFlatline()
-      showBubble(tRef.current.prankShot, 2800, "prank-shot", true)
+      showBubble(PORTFOLIO_COPY.guardian.prankShot, 2800, "prank-shot", true)
     }, 1820)
 
     // Phase 4: "Just kidding!" reveal + laughing wave
@@ -165,7 +148,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       animRef.current = "laughing"
       setAnimState("laughing")
       characterSfx.playPrankRewind()
-      showBubble(tRef.current.prankJk, 3400, "prank-jk", true)
+      showBubble(PORTFOLIO_COPY.guardian.prankJk, 3400, "prank-jk", true)
     }, 4550)
 
     // Phase 5: Restore site cleanly back to normal
@@ -186,7 +169,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     prankTimersRef.current.push(shotId, deathId, jkId, restoreId)
   }, [clearPrankTimers, onPrankShake, showBubble])
 
-  // Global audio unlock + pointer / touch / scroll / rapid-click tracking
+  // Global audio unlock + pointer/touch/scroll tracking + tap-vs-scroll guard for mobile
   useEffect(() => {
     const updateLookFromClient = (clientX: number, clientY: number) => {
       const w = Math.max(window.innerWidth, 1)
@@ -214,7 +197,11 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       lastScrollY = window.scrollY
       scrollPulseRef.current = THREE.MathUtils.clamp(dy * 0.04, -0.75, 0.75)
 
-      // Throttle visual scan animation so continuous rapid scrolling never spams timers
+      // Clear active tap tracking if the user actually scrolled
+      if (Math.abs(dy) > 4) {
+        pointerDownMetaRef.current = null
+      }
+
       const now = Date.now()
       if (
         prankPhaseRef.current === "idle" &&
@@ -243,8 +230,25 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     const onGlobalPointerDown = (e: PointerEvent) => {
       unlockFromGesture()
       updateLookFromClient(e.clientX, e.clientY)
+      pointerDownMetaRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        scrollY: window.scrollY,
+        time: Date.now(),
+      }
+    }
 
-      if (!introDone || prankPhaseRef.current !== "idle") return
+    // Only count stationary quick taps/clicks (<10px movement & <8px scroll) so mobile scrolling NEVER triggers the prank!
+    const onGlobalPointerUp = (e: PointerEvent) => {
+      unlockFromGesture()
+      const down = pointerDownMetaRef.current
+      pointerDownMetaRef.current = null
+      if (!down || !introDone || prankPhaseRef.current !== "idle") return
+
+      const pressDuration = Date.now() - down.time
+      const moveDist = Math.hypot(e.clientX - down.x, e.clientY - down.y)
+      const scrollDelta = Math.abs(window.scrollY - down.scrollY)
+      if (pressDuration > 280 || moveDist > 10 || scrollDelta > 8) return
 
       const now = Date.now()
       const recent = rapidClicksRef.current.filter((ts) => now - ts < 2200)
@@ -260,6 +264,8 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     window.addEventListener("touchmove", onTouchMove, { passive: true })
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("pointerdown", onGlobalPointerDown, { capture: true, passive: true })
+    window.addEventListener("pointerup", onGlobalPointerUp, { capture: true, passive: true })
+    window.addEventListener("touchend", unlockFromGesture, { capture: true, passive: true })
     window.addEventListener("keydown", unlockFromGesture, { capture: true, passive: true })
 
     return () => {
@@ -267,13 +273,15 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       window.removeEventListener("touchmove", onTouchMove)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("pointerdown", onGlobalPointerDown, { capture: true })
+      window.removeEventListener("pointerup", onGlobalPointerUp, { capture: true })
+      window.removeEventListener("touchend", unlockFromGesture, { capture: true })
       window.removeEventListener("keydown", unlockFromGesture, { capture: true })
     }
   }, [introDone, triggerGunshotPrank])
 
-  // Preload key voice clips for active locale
+  // Preload English voice clips smoothly
   useEffect(() => {
-    characterSfx.preloadClips(locale, [
+    characterSfx.preloadClips([
       "greet-0",
       "greet-1",
       "scroll-0",
@@ -287,34 +295,24 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       "prank-shot",
       "prank-jk",
     ])
-  }, [locale])
+  }, [])
 
+  // Initial welcome wave once preloader exits
   useEffect(() => {
     if (!introDone) return
     const timer = window.setTimeout(() => {
-      const list = tRef.current.greetings
+      const list = PORTFOLIO_COPY.guardian.greetings
       const idx = Math.floor(Math.random() * list.length)
       const line = list[idx] ?? list[0]
       lastAutoSpeakAtRef.current = Date.now()
       triggerAnim("wave", 2000)
       characterSfx.playServoChirp(580)
-      showBubble(line, 4400, `greet-${idx}`, false)
+      showBubble(line, 4000, `greet-${idx}`, false)
     }, 550)
     return () => window.clearTimeout(timer)
   }, [introDone, showBubble, triggerAnim])
 
-  // Speak fresh localized greeting on language switch
-  useEffect(() => {
-    if (!introDone) return
-    if (prankPhaseRef.current !== "idle") return
-    const line = t.greetings[0]
-    lastAutoSpeakAtRef.current = Date.now()
-    triggerAnim("nod", 1300)
-    showBubble(line, 3800, "greet-0", false)
-  }, [locale]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Debounced scroll commentary: waits until scrolling settles + enforces 24s quiet cooldown
-  // so rapid scrolling never freezes/queues speech or overwhelms the visitor.
+  // Debounced scroll commentary (480ms settle + 24s quiet cooldown so fast scrolling never stutters)
   useEffect(() => {
     if (!introDone) return
     if (activeChapter === lastChapterRef.current) return
@@ -331,17 +329,15 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       if (characterSfx.isSpeaking()) return
 
       const now = Date.now()
-      if (now - lastAutoSpeakAtRef.current < 24000) {
-        return
-      }
+      if (now - lastAutoSpeakAtRef.current < 24000) return
 
-      const notes = tRef.current.scrollNotes
+      const notes = PORTFOLIO_COPY.guardian.scrollNotes
       const idx = Math.floor(Math.random() * notes.length)
       const line = notes[idx] ?? notes[0]
       lastAutoSpeakAtRef.current = now
       triggerAnim("excited", 1350)
       characterSfx.playServoChirp(Math.random() > 0.5 ? 640 : 500)
-      showBubble(line, 3600, `scroll-${idx}`, false)
+      showBubble(line, 3500, `scroll-${idx}`, false)
     }, 480)
 
     return () => {
@@ -352,7 +348,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     }
   }, [activeChapter, introDone, showBubble, triggerAnim])
 
-  // Subtle rare idle check-in (60s interval, only if quiet for >= 45s) so visitors aren't annoyed
+  // Rare idle check-in (60s interval, requires >=45s silence)
   useEffect(() => {
     if (!introDone) return
     const interval = window.setInterval(() => {
@@ -361,7 +357,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       const now = Date.now()
       if (now - lastAutoSpeakAtRef.current < 45000) return
 
-      const jokes = tRef.current.idleJokes
+      const jokes = PORTFOLIO_COPY.guardian.idleJokes
       const idx = Math.floor(Math.random() * jokes.length)
       const line = jokes[idx] ?? jokes[0]
       const modes: SentinelAnim[] = ["wave", "scan", "nod", "excited"]
@@ -369,38 +365,40 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       lastAutoSpeakAtRef.current = now
       triggerAnim(mode, 1800)
       characterSfx.playServoChirp(540)
-      showBubble(line, 4400, `idle-${idx}`, false)
+      showBubble(line, 4000, `idle-${idx}`, false)
     }, 60000)
     return () => window.clearInterval(interval)
   }, [introDone, showBubble, triggerAnim])
 
-  // Borderless Lightweight Three.js 3D Cyber-Sentinel + Detailed Heavy Pistol
+  // Borderless Lightweight Three.js 3D Cyber-Sentinel + High-Detail Pistol
   useEffect(() => {
     if (!introDone) return
     const container = mountRef.current
     if (!container) return
 
+    const isLowPower =
+      window.innerWidth < 768 || (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4)
+
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
+        antialias: !isLowPower,
+        powerPreference: isLowPower ? "default" : "high-performance",
       })
     } catch {
       setWebglFailed(true)
       return
     }
 
-    const isMobile = window.innerWidth < 768
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPower ? 1.15 : 1.75))
     renderer.setClearColor(0x000000, 0)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.2
 
-    const initW = Math.max(container.clientWidth, 145)
-    const initH = Math.max(container.clientHeight, 190)
+    const initW = Math.max(container.clientWidth, 90)
+    const initH = Math.max(container.clientHeight, 120)
     renderer.setSize(initW, initH)
     container.innerHTML = ""
     container.appendChild(renderer.domElement)
@@ -415,103 +413,44 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     const camera = new THREE.PerspectiveCamera(37, initW / initH, 0.1, 30)
     camera.position.set(0, 0.08, 4.75)
 
-    // 3-Point High-Contrast Monochrome Rim Lighting (pops cleanly with zero background card)
-    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.35)
+    // Lighting rig (streamlined to 2 core lights on weak/mobile devices for high FPS)
+    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x263244, isLowPower ? 1.75 : 1.35)
     scene.add(hemiLight)
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35)
+    const keyLight = new THREE.DirectionalLight(0xffffff, isLowPower ? 2.6 : 2.35)
     keyLight.position.set(2.6, 4.2, 4.0)
     scene.add(keyLight)
 
-    const rimLightLeft = new THREE.DirectionalLight(0xe2e8f0, 2.5)
-    rimLightLeft.position.set(-3.8, 1.8, -3.2)
-    scene.add(rimLightLeft)
+    if (!isLowPower) {
+      const rimLightLeft = new THREE.DirectionalLight(0xe2e8f0, 2.5)
+      rimLightLeft.position.set(-3.8, 1.8, -3.2)
+      scene.add(rimLightLeft)
 
-    const rimLightRight = new THREE.DirectionalLight(0x94a3b8, 1.8)
-    rimLightRight.position.set(3.8, -0.5, -3.2)
-    scene.add(rimLightRight)
+      const rimLightRight = new THREE.DirectionalLight(0x94a3b8, 1.8)
+      rimLightRight.position.set(3.8, -0.5, -3.2)
+      scene.add(rimLightRight)
+    }
 
     const muzzlePointLight = new THREE.PointLight(0xff4d36, 0, 8)
     scene.add(muzzlePointLight)
 
     // Sculpted Monolith Armor Materials
-    const titaniumMat = new THREE.MeshStandardMaterial({
-      color: 0x9aa4b4,
-      metalness: 0.85,
-      roughness: 0.22,
-    })
-    const slateArmorMat = new THREE.MeshStandardMaterial({
-      color: 0x313744,
-      metalness: 0.72,
-      roughness: 0.3,
-    })
-    const undersuitMat = new THREE.MeshStandardMaterial({
-      color: 0x191d24,
-      metalness: 0.45,
-      roughness: 0.52,
-    })
-    const chalkTrimMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f4f2,
-      metalness: 0.35,
-      roughness: 0.24,
-    })
-    const visorGlassMat = new THREE.MeshStandardMaterial({
-      color: 0x07090d,
-      metalness: 0.96,
-      roughness: 0.06,
-    })
-    const eyeMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f4f2,
-      emissive: 0xffffff,
-      emissiveIntensity: 2.3,
-      roughness: 0.15,
-    })
-    const coreMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f4f2,
-      emissive: 0xffffff,
-      emissiveIntensity: 1.8,
-      roughness: 0.15,
-    })
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b4, metalness: 0.85, roughness: 0.22 })
+    const slateArmorMat = new THREE.MeshStandardMaterial({ color: 0x313744, metalness: 0.72, roughness: 0.3 })
+    const undersuitMat = new THREE.MeshStandardMaterial({ color: 0x191d24, metalness: 0.45, roughness: 0.52 })
+    const chalkTrimMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, metalness: 0.35, roughness: 0.24 })
+    const visorGlassMat = new THREE.MeshStandardMaterial({ color: 0x07090d, metalness: 0.96, roughness: 0.06 })
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, emissive: 0xffffff, emissiveIntensity: 2.3 })
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, emissive: 0xffffff, emissiveIntensity: 1.8 })
 
-    // High-detail Pistol Materials
-    const gunSlideChromeMat = new THREE.MeshStandardMaterial({
-      color: 0xd3dae4,
-      metalness: 0.92,
-      roughness: 0.15,
-    })
-    const gunFrameMat = new THREE.MeshStandardMaterial({
-      color: 0x20252f,
-      metalness: 0.8,
-      roughness: 0.28,
-    })
-    const gunGripMat = new THREE.MeshStandardMaterial({
-      color: 0x111318,
-      metalness: 0.2,
-      roughness: 0.85,
-    })
-    const gunAccentCrimsonMat = new THREE.MeshStandardMaterial({
-      color: 0xff2938,
-      emissive: 0xff1e2d,
-      emissiveIntensity: 1.7,
-      roughness: 0.2,
-    })
-    const tritiumSightMat = new THREE.MeshStandardMaterial({
-      color: 0x4ade80,
-      emissive: 0x22c55e,
-      emissiveIntensity: 2.2,
-    })
-    const flashMat = new THREE.MeshBasicMaterial({
-      color: 0xffd084,
-      transparent: true,
-      opacity: 0.95,
-    })
-    const shellBrassMat = new THREE.MeshStandardMaterial({
-      color: 0xe6b84c,
-      metalness: 0.9,
-      roughness: 0.2,
-    })
+    const gunSlideChromeMat = new THREE.MeshStandardMaterial({ color: 0xd3dae4, metalness: 0.92, roughness: 0.15 })
+    const gunFrameMat = new THREE.MeshStandardMaterial({ color: 0x20252f, metalness: 0.8, roughness: 0.28 })
+    const gunGripMat = new THREE.MeshStandardMaterial({ color: 0x111318, metalness: 0.2, roughness: 0.85 })
+    const gunAccentCrimsonMat = new THREE.MeshStandardMaterial({ color: 0xff2938, emissive: 0xff1e2d, emissiveIntensity: 1.7 })
+    const tritiumSightMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 2.2 })
+    const flashMat = new THREE.MeshBasicMaterial({ color: 0xffd084, transparent: true, opacity: 0.95 })
+    const shellBrassMat = new THREE.MeshStandardMaterial({ color: 0xe6b84c, metalness: 0.9, roughness: 0.2 })
 
-    // ════════════ SCULPTED SENTINEL RIG ════════════
     const rootGroup = new THREE.Group()
     rootGroup.position.set(0, -0.05, 0)
     scene.add(rootGroup)
@@ -520,12 +459,10 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     torsoGroup.position.set(0, 0.12, 0)
     rootGroup.add(torsoGroup)
 
-    // Sculpted V-taper Chest Armor
     const chestCore = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.25, 0.54, 8), slateArmorMat)
     chestCore.scale.set(1, 1, 0.62)
     torsoGroup.add(chestCore)
 
-    // Left / Right angled titanium chest plates
     const pecL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.12), titaniumMat)
     pecL.position.set(-0.15, 0.08, 0.2)
     pecL.rotation.set(-0.14, 0.18, 0.08)
@@ -536,7 +473,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     pecR.rotation.set(-0.14, -0.18, -0.08)
     torsoGroup.add(pecR)
 
-    // Faceted Reactor Core
     const reactorBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 6), undersuitMat)
     reactorBezel.rotation.x = Math.PI / 2
     reactorBezel.position.set(0, 0.11, 0.23)
@@ -546,7 +482,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     corePrism.position.set(0, 0.11, 0.265)
     torsoGroup.add(corePrism)
 
-    // Tactile Collar + Abdomen + Utility Belt
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.11, 8), chalkTrimMat)
     collar.scale.set(1, 1, 0.78)
     collar.position.set(0, 0.3, -0.01)
@@ -565,7 +500,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     beltBuckle.position.set(0, -0.46, 0.17)
     torsoGroup.add(beltBuckle)
 
-    // Dual Layered Shoulder Pauldrons
     const pauldronL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.22, 6), titaniumMat)
     pauldronL.position.set(-0.46, 0.21, 0)
     pauldronL.rotation.z = 0.55
@@ -576,7 +510,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     pauldronR.rotation.z = -0.55
     torsoGroup.add(pauldronR)
 
-    // Sleek Hovering Legs (Complete Humanoid Silhouette)
     const hipsGroup = new THREE.Group()
     hipsGroup.position.set(0, -0.54, 0)
     torsoGroup.add(hipsGroup)
@@ -617,7 +550,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     hipsGroup.add(leftLegGroup)
     hipsGroup.add(rightLegGroup)
 
-    // ════════════ SCULPTED ARMORED HELMET & VISOR ════════════
     const headGroup = new THREE.Group()
     headGroup.position.set(0, 0.58, 0.02)
     torsoGroup.add(headGroup)
@@ -658,7 +590,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     eyeRight.position.set(0.095, 0.015, 0.265)
     headGroup.add(eyeRight)
 
-    // Swept-back Tactical Comms Fins
     const finL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.11), chalkTrimMat)
     finL.position.set(-0.27, 0.09, -0.05)
     finL.rotation.set(-0.45, 0, 0.18)
@@ -669,7 +600,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     finR.rotation.set(-0.45, 0, -0.18)
     headGroup.add(finR)
 
-    // ════════════ 2-JOINT ARTICULATED ARMS ════════════
     const leftArmGroup = new THREE.Group()
     leftArmGroup.position.set(-0.44, 0.18, 0)
     torsoGroup.add(leftArmGroup)
@@ -718,7 +648,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     rightHand.position.set(0, -0.38, 0.02)
     rightForearmGroup.add(rightHand)
 
-    // ════════════ UPGRADED HIGH-DETAIL 3D TACTICAL HEAVY PISTOL (NO LASER LINES!) ════════════
+    // High-detail 3D Tactical Pistol (zero laser line)
     const pistolGroup = new THREE.Group()
     pistolGroup.position.set(0, -0.43, 0.1)
     pistolGroup.rotation.x = Math.PI / 2
@@ -726,7 +656,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     pistolGroup.visible = false
     rightForearmGroup.add(pistolGroup)
 
-    // Lower receiver / dust cover frame + under-barrel Picatinny rail teeth
     const dustCover = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.075, 0.44), gunFrameMat)
     dustCover.position.set(0, 0.06, 0.14)
     pistolGroup.add(dustCover)
@@ -737,12 +666,10 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       pistolGroup.add(railLug)
     }
 
-    // Crimson rail inlay strip
     const frameAccent = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.016, 0.36), gunAccentCrimsonMat)
     frameAccent.position.set(0, 0.078, 0.14)
     pistolGroup.add(frameAccent)
 
-    // Angled textured pistol grip + extended tactical magazine basepad
     const pistolGrip = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.22, 0.11), gunGripMat)
     pistolGrip.position.set(0, -0.055, -0.04)
     pistolGrip.rotation.x = 0.28
@@ -753,7 +680,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     magBasepad.rotation.x = 0.28
     pistolGroup.add(magBasepad)
 
-    // Open trigger guard + curved trigger + cocked hammer spur
     const guardBottom = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.02, 0.12), gunFrameMat)
     guardBottom.position.set(0, -0.025, 0.065)
     pistolGroup.add(guardBottom)
@@ -773,7 +699,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     hammerSpur.rotation.x = -0.55
     pistolGroup.add(hammerSpur)
 
-    // Reciprocating Brushed Titanium Top Slide (with blowback recoil!)
     const gunSlideGroup = new THREE.Group()
     gunSlideGroup.position.set(0, 0.125, 0.15)
     pistolGroup.add(gunSlideGroup)
@@ -785,19 +710,16 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     slideCrown.position.set(0, 0.052, 0)
     gunSlideGroup.add(slideCrown)
 
-    // Ejection port cutout block + barrel hood
     const ejectionPort = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.034, 0.11), gunFrameMat)
     ejectionPort.position.set(0.014, 0.04, 0.02)
     gunSlideGroup.add(ejectionPort)
 
-    // Machined rear slide serrations
     for (let s = 0; s < 5; s++) {
       const serration = new THREE.Mesh(new THREE.BoxGeometry(0.106, 0.065, 0.012), slateArmorMat)
       serration.position.set(0, 0, -0.21 + s * 0.024)
       gunSlideGroup.add(serration)
     }
 
-    // Tactical Compensator + Hollow Barrel Bore (No protruding lines!)
     const compBlock = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.105, 0.085), slateArmorMat)
     compBlock.position.set(0, -0.012, 0.28)
     gunSlideGroup.add(compBlock)
@@ -807,7 +729,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     muzzleBore.position.set(0, 0, 0.285)
     gunSlideGroup.add(muzzleBore)
 
-    // Glowing Tritium Iron Sights (Front & Rear)
     const rearSightBase = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.028, 0.026), gunFrameMat)
     rearSightBase.position.set(0, 0.072, -0.215)
     gunSlideGroup.add(rearSightBase)
@@ -828,7 +749,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     frontPip.position.set(0, 0.078, 0.204)
     gunSlideGroup.add(frontPip)
 
-    // Volumetric Multi-Lobe Muzzle Flash (appears ONLY during firing frame)
     const muzzleFlashGroup = new THREE.Group()
     muzzleFlashGroup.position.set(0, 0.125, 0.52)
     muzzleFlashGroup.visible = false
@@ -845,16 +765,15 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     const flashCrossB = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.08), flashMat)
     muzzleFlashGroup.add(flashCrossB)
 
-    // Ejected golden brass shell casing
     const shellMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.068, 8), shellBrassMat)
     shellMesh.visible = false
     scene.add(shellMesh)
     const shellVel = { x: 0, y: 0, z: 0, life: 0 }
 
-    // Embers / sparks
     const sparks: BulletSpark[] = []
     const sparkGeo = new THREE.OctahedronGeometry(0.038, 0)
-    for (let i = 0; i < 12; i++) {
+    const sparkCount = isLowPower ? 6 : 12
+    for (let i = 0; i < sparkCount; i++) {
       const m = new THREE.Mesh(sparkGeo, flashMat)
       m.visible = false
       scene.add(m)
@@ -863,8 +782,8 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
 
     const handleResize = () => {
       if (!container) return
-      const w = Math.max(container.clientWidth, 140)
-      const h = Math.max(container.clientHeight, 180)
+      const w = Math.max(container.clientWidth, 90)
+      const h = Math.max(container.clientHeight, 120)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
       renderer.setSize(w, h)
@@ -876,11 +795,18 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     let rafId = 0
     let lastBurstHandled = 0
     let slideBlowback = 0
+    let lastFrameTime = 0
     const clock = new THREE.Clock()
 
-    const animate = () => {
+    const animate = (nowMs: number) => {
       rafId = window.requestAnimationFrame(animate)
       if (document.hidden || prankPhaseRef.current === "death") return
+
+      // Frame rate cap on weak/mobile devices during idle to keep page scroll at 60fps
+      const inCombat = prankPhaseRef.current !== "idle" || animRef.current !== "idle"
+      const minInterval = isLowPower && !inCombat ? 32 : 16
+      if (nowMs - lastFrameTime < minInterval) return
+      lastFrameTime = nowMs
 
       const elapsed = clock.getElapsedTime()
       const mode = animRef.current
@@ -890,18 +816,15 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       const scrollImpulse = scrollPulseRef.current
       scrollPulseRef.current *= 0.88
 
-      // Smooth zero-gravity tactical hover
       rootGroup.position.y =
         -0.04 +
         Math.sin(elapsed * 2.15) * 0.06 +
         (mode === "excited" ? Math.abs(Math.sin(elapsed * 10)) * 0.1 : 0) +
         (mode === "laughing" ? Math.abs(Math.sin(elapsed * 14)) * 0.09 : 0)
 
-      // Subtle leg hover sway
       leftLegGroup.rotation.x = Math.sin(elapsed * 2.15 + 0.5) * 0.07
       rightLegGroup.rotation.x = Math.sin(elapsed * 2.15 + 1.2) * 0.07
 
-      // Head + Torso cursor/touch/scroll tracking
       let targetHeadYaw = lookX * 0.54
       let targetHeadPitch = -lookY * 0.3 + scrollImpulse * 0.28
       let targetTorsoYaw = lookX * 0.24
@@ -914,7 +837,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         targetHeadPitch = -0.3 + Math.sin(elapsed * 16) * 0.14
         targetHeadYaw = Math.sin(elapsed * 6) * 0.24
       } else if (mode === "aiming" || mode === "shooting" || prank === "warn" || prank === "shot") {
-        // Athletic 3/4 combat stance so the pistol profile is clearly readable in 3D
         targetTorsoYaw = -0.26 + lookX * 0.16
         targetHeadYaw = 0.26 + lookX * 0.28
         targetHeadPitch = -lookY * 0.18
@@ -924,7 +846,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, targetHeadPitch, 0.15)
       torsoGroup.rotation.y = THREE.MathUtils.lerp(torsoGroup.rotation.y, targetTorsoYaw, 0.1)
 
-      // Optic Eyes & Core Glow matching FR3ON Monochrome/Crimson palette
       if (prank === "warn" || prank === "shot" || prank === "death") {
         eyeMat.color.setHex(0xff2938)
         eyeMat.emissive.setHex(0xff1e2d)
@@ -958,7 +879,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       corePrism.rotation.y = elapsed * 1.9
       corePrism.rotation.x = elapsed * 1.15
 
-      // 2-Joint Left Arm Pose
       let targetLeftZ = -0.14 + Math.sin(elapsed * 2) * 0.04
       let targetLeftX = 0.05
       let targetLeftForeX = -0.25
@@ -979,7 +899,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, targetLeftX, 0.16)
       leftForearmGroup.rotation.x = THREE.MathUtils.lerp(leftForearmGroup.rotation.x, targetLeftForeX, 0.16)
 
-      // 2-Joint Right Arm & Detailed Pistol Pose
       const showPistol = mode === "aiming" || mode === "shooting" || prank === "warn" || prank === "shot"
       pistolGroup.visible = showPistol
 
@@ -989,7 +908,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       let targetRightForeX = -0.28
 
       if (showPistol) {
-        // Point forward in crisp 3/4 tactical silhouette toward cursor/viewer
         targetRightX = -1.18 - lookY * 0.24
         targetRightY = -0.2 + lookX * 0.26
         targetRightZ = 0.12
@@ -1008,7 +926,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       rightArmGroup.rotation.z = THREE.MathUtils.lerp(rightArmGroup.rotation.z, targetRightZ, 0.22)
       rightForearmGroup.rotation.x = THREE.MathUtils.lerp(rightForearmGroup.rotation.x, targetRightForeX, 0.22)
 
-      // Firing Burst: Recoil + Slide Blowback + Brass Ejection + Sparks
       const burstAt = shotBurstAtRef.current
       if (burstAt > 0 && burstAt !== lastBurstHandled) {
         lastBurstHandled = burstAt
@@ -1023,7 +940,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         muzzleFlashGroup.scale.setScalar(1.35)
         muzzleFlashGroup.rotation.z = Math.random() * Math.PI
 
-        // Eject brass shell from ejection port
         const portWorld = new THREE.Vector3()
         ejectionPort.getWorldPosition(portWorld)
         shellMesh.position.copy(portWorld)
@@ -1043,7 +959,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         }
       }
 
-      // Recover pistol slide blowback
       slideBlowback = THREE.MathUtils.lerp(slideBlowback, 0, 0.25)
       gunSlideGroup.position.z = 0.15 + slideBlowback
 
@@ -1085,7 +1000,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       renderer.render(scene, camera)
     }
 
-    animate()
+    rafId = window.requestAnimationFrame(animate)
 
     return () => {
       window.cancelAnimationFrame(rafId)
@@ -1121,7 +1036,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
 
     if (prankPhase !== "idle") return
 
-    const lines = t.pokeLines
+    const lines = PORTFOLIO_COPY.guardian.pokeLines
     const idx = Math.floor(Math.random() * lines.length)
     const line = lines[idx] ?? lines[0]
     const modes: SentinelAnim[] = ["wave", "nod", "scan", "excited"]
@@ -1129,7 +1044,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
 
     characterSfx.playServoChirp(mode === "excited" ? 680 : 540)
     triggerAnim(mode, 1600)
-    showBubble(line, 3800, `poke-${idx}`, true)
+    showBubble(line, 3600, `poke-${idx}`, true)
 
     const now = Date.now()
     const recent = rapidClicksRef.current.filter((ts) => now - ts < 2200)
@@ -1138,15 +1053,12 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     }
   }
 
-  const dockSideClass = isRtl ? "left-2 sm:left-5" : "right-2 sm:right-5"
-  const accentEdgeClass = isRtl ? "border-r-2 border-r-[#f4f4f2]" : "border-l-2 border-l-[#f4f4f2]"
-
   return (
     <>
       {/* ══════════════════════ IMPACT FRACTURE FLASH (GUNSHOT FRAME) ══════════════════════ */}
       {prankPhase === "shot" && (
         <div
-          className="pointer-events-none fixed inset-0 z-[10002] flex items-center justify-center bg-red-700/30 backdrop-contrast-150"
+          className="pointer-events-none fixed inset-0 z-[10002] flex items-center justify-center bg-red-700/30"
           aria-hidden="true"
         >
           <svg viewBox="0 0 800 600" className="h-full w-full opacity-95" preserveAspectRatio="none">
@@ -1158,10 +1070,10 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         </div>
       )}
 
-      {/* ══════════════════════ DEATH PRANK OVERLAY (FR3ON MONOLITH THEME) ══════════════════════ */}
+      {/* ══════════════════════ DEATH PRANK OVERLAY ══════════════════════ */}
       {prankPhase === "death" && (
-        <div className="prank-death-overlay glitch-crt" dir={isRtl ? "rtl" : "ltr"} role="alert">
-          <div className="mx-4 w-full max-w-xl border border-red-500/80 bg-[#050505]/96 p-7 text-center shadow-[0_0_90px_rgba(255,30,45,0.42)] sm:p-10">
+        <div className="prank-death-overlay" role="alert">
+          <div className="mx-4 w-full max-w-xl border border-red-500/80 bg-[#050505]/96 p-7 text-center sm:p-10">
             <div className="mb-4 flex items-center justify-center gap-3 text-red-500">
               <Skull className="h-8 w-8 animate-pulse" />
               <span className="h-px w-8 bg-red-500/50" />
@@ -1188,10 +1100,10 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         </div>
       )}
 
-      {/* ══════════════════════ JK RESTORE OVERLAY (FR3ON MONOCHROME EDITORIAL) ══════════════════════ */}
+      {/* ══════════════════════ JK RESTORE OVERLAY ══════════════════════ */}
       {prankPhase === "jk" && (
-        <div className="prank-jk-overlay glitch-crt" dir={isRtl ? "rtl" : "ltr"} role="status">
-          <div className="mx-4 w-full max-w-xl border border-white/60 bg-[#050505]/96 p-7 text-center shadow-[0_0_80px_rgba(244,244,242,0.22)] sm:p-10">
+        <div className="prank-jk-overlay" role="status">
+          <div className="mx-4 w-full max-w-xl border border-white/60 bg-[#050505]/96 p-7 text-center sm:p-10">
             <span className="inline-block bg-[#f4f4f2] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.24em] text-[#050505] uppercase">
               {t.name} {"// "} {t.statusPrank}
             </span>
@@ -1206,22 +1118,18 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         </div>
       )}
 
-      {/* ══════════════════════ BORDERLESS FLOATING 3D SENTINEL (NO BOX / NO BG) ══════════════════════ */}
+      {/* ══════════════════════ BORDERLESS COMPACT 3D SENTINEL ══════════════════════ */}
       {introDone && (
-        <div
-          dir={isRtl ? "rtl" : "ltr"}
-          className={`pointer-events-none fixed bottom-1 ${dockSideClass} z-[9960] flex flex-col items-end gap-1 select-none sm:bottom-3`}
-        >
-          {/* Sleek Monochrome Editorial Speech Bubble */}
+        <div className="pointer-events-none fixed right-1 bottom-1 z-[9960] flex flex-col items-end gap-1 select-none sm:right-4 sm:bottom-3">
           {speechText && (
             <div
-              className={`glitch-swap-in max-w-[230px] border bg-[#050505]/92 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-md sm:max-w-[275px] sm:text-[13px] ${
+              className={`glitch-swap-in max-w-[172px] border bg-[#050505]/92 px-2.5 py-1.5 text-[10.5px] leading-snug sm:max-w-[265px] sm:px-3.5 sm:py-2.5 sm:text-[13px] ${
                 prankPhase === "warn" || prankPhase === "shot"
-                  ? "border-red-500/80 text-red-100 shadow-[0_12px_36px_rgba(255,30,45,0.28)]"
-                  : `border-white/25 ${accentEdgeClass} text-[#f4f4f2] shadow-[0_14px_38px_rgba(0,0,0,0.85)]`
+                  ? "border-red-500/80 text-red-100"
+                  : "border-white/25 border-l-2 border-l-[#f4f4f2] text-[#f4f4f2]"
               }`}
             >
-              <div className="mb-1 flex items-center gap-2 font-mono text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
+              <div className="mb-0.5 flex items-center gap-1.5 font-mono text-[8px] tracking-[0.16em] text-neutral-400 uppercase sm:mb-1 sm:text-[9px]">
                 <span
                   className={`inline-block h-1.5 w-1.5 shrink-0 ${
                     prankPhase === "warn" || prankPhase === "shot"
@@ -1231,14 +1139,13 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
                 />
                 <span>
                   {t.name} {"// "}
-                  {ANIM_LABELS[locale][animState]}
+                  {ANIM_LABELS[animState]}
                 </span>
               </div>
               <p className="font-medium tracking-tight">{speechText}</p>
             </div>
           )}
 
-          {/* Direct Borderless Clickable 3D Figure (Zero card background, zero wires) */}
           <button
             type="button"
             onClick={handleCharacterPoke}
@@ -1246,13 +1153,13 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
             className="pointer-events-auto block cursor-pointer border-0 bg-transparent p-0 focus:outline-none"
           >
             {webglFailed ? (
-              <div className="flex h-[175px] w-[140px] items-center justify-center sm:h-[220px] sm:w-[175px]">
-                <Crosshair className="h-9 w-9 text-[#f4f4f2]/85" />
+              <div className="flex h-[110px] w-[86px] items-center justify-center sm:h-[200px] sm:w-[155px]">
+                <Crosshair className="h-7 w-7 text-[#f4f4f2]/85 sm:h-9 sm:w-9" />
               </div>
             ) : (
               <div
                 ref={mountRef}
-                className="h-[195px] w-[150px] bg-transparent sm:h-[260px] sm:w-[195px]"
+                className="h-[120px] w-[92px] bg-transparent sm:h-[225px] sm:w-[170px]"
               />
             )}
           </button>
