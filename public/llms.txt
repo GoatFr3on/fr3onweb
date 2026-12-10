@@ -4,7 +4,7 @@
 
 ## About
 
-Fr3on builds web applications and Discord software, with a focus on practical, reliable products. The portfolio describes Fr3on as open to work and lists JavaScript, TypeScript, React, Next.js, Node.js, Discord.js, MongoDB, and Git among the skills and tools.
+Fr3on (17 years old, based in Egypt) builds web applications and Discord software, and works as a Roblox Game Tester & QA helping developers improve their games through detailed testing, bug reports, gameplay feedback, and improvement suggestions. The portfolio describes Fr3on as open to work and lists JavaScript, TypeScript, React, Next.js, Node.js, Discord.js, MongoDB, and Git among the skills and tools.
 
 ## Portfolio
 

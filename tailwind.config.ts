@@ -60,10 +60,10 @@ const config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Syne", "sans-serif"],
-        serif: ["var(--font-display)", "Syne", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
+        display: ["var(--font-display)", "var(--font-arabic)", "Syne", "sans-serif"],
+        serif: ["var(--font-display)", "var(--font-arabic)", "Syne", "Georgia", "serif"],
+        sans: ["var(--font-inter)", "var(--font-arabic)", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        mono: ["var(--font-mono)", "var(--font-arabic)", "JetBrains Mono", "monospace"],
       },
       keyframes: {
         shimmer: {

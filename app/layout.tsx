@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono, Syne } from "next/font/google"
+import { Cairo, Inter, JetBrains_Mono, Syne } from "next/font/google"
 import { FR3ON_IDENTITY, VERIFIED_PROJECTS } from "@/lib/portfolio-data"
 import "./globals.css"
 
 const siteTitle = "Fr3on | Software Developer & Project Builder"
 const siteDescription =
-  "The official portfolio of Fr3on, an Egypt-based software developer building web experiences and Discord applications, including Zavero Studio, Alza Bot, and Kriol Bot."
+  "The official portfolio of Fr3on, an Egypt-based software developer, project builder, and Roblox Game Tester & QA, including Zavero Studio, Alza Bot, and Kriol Bot."
 const siteUrl = "https://fr3on.dev"
 
 const syne = Syne({
@@ -19,6 +19,13 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
   variable: "--font-inter",
+  display: "swap",
+})
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-arabic",
   display: "swap",
 })
 
@@ -82,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark scroll-smooth ${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark scroll-smooth ${syne.variable} ${inter.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="copy-protected bg-[#050505] font-sans text-[#f4f4f2] antialiased selection:bg-[#f4f4f2] selection:text-[#050505]">
@@ -109,6 +116,8 @@ export default function RootLayout({
                 knowsAbout: [
                   "Web development",
                   "Discord applications",
+                  "Roblox Game Testing",
+                  "Quality Assurance (QA)",
                   "JavaScript",
                   "TypeScript",
                   "React",
