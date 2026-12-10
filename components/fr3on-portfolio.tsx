@@ -52,12 +52,6 @@ function ScrambleHeading({
   const [display, setDisplay] = useState(text)
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (prefersReduced) {
-      setDisplay(text)
-      return
-    }
-
     const pool = locale === "ar" ? SCRAMBLE_CHARS_AR : SCRAMBLE_CHARS_EN
     let step = 0
     const totalSteps = Math.max(10, text.length)
@@ -164,13 +158,6 @@ export function Fr3onPortfolio() {
 
   // Automatic ~5s cinematic glitch preloader (no click required)
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (prefersReduced) {
-      setIntroPercent(100)
-      setIntroStage("done")
-      return
-    }
-
     const duration = 4250
     const start = performance.now()
     let raf = 0
@@ -243,16 +230,10 @@ export function Fr3onPortfolio() {
     const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"))
     if (!targets.length) return
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (prefersReduced) {
-      targets.forEach((el) => el.setAttribute("data-visible", "true"))
-      return
-    }
-
     const syncVisibility = () => {
       const vh = window.innerHeight || 800
-      const topCut = vh * 0.06
-      const bottomCut = vh * 0.94
+      const topCut = vh * 0.08
+      const bottomCut = vh * 0.92
 
       targets.forEach((el) => {
         if (introStageRef.current === "booting" && el.hasAttribute("data-hero-reveal")) {
