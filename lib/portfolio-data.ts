@@ -173,10 +173,12 @@ export interface LocalizedPortfolioContent {
     sysBadge: string
     sysBoot: string
     loadingTelemetry: string
+    calibratingMatrix: string
     syncingArchives: string
     accessGranted: string
     progress: string
     ageBadge: string
+    transferring: string
   }
   socials: {
     github: string
@@ -282,10 +284,12 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       sysBadge: "SYS // INITIALIZING",
       sysBoot: "SYS.BOOT // FR3ON.OS",
       loadingTelemetry: "MOUNTING RACING TELEMETRY",
+      calibratingMatrix: "CALIBRATING GLITCH MATRIX",
       syncingArchives: "SYNCING PROJECTS & ARCHIVES",
       accessGranted: "ACCESS GRANTED // ENTERING",
       progress: "PROGRESS",
       ageBadge: "AGE 17 · EG",
+      transferring: "TRANSFERRING SECTOR",
     },
     socials: {
       github: "GITHUB",
@@ -399,10 +403,12 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
       sysBadge: "النظام // قيد التشغيل",
       sysBoot: "تشغيل النظام // FR3ON.OS",
       loadingTelemetry: "تجهيز واجهة السباق والحركة",
+      calibratingMatrix: "معايرة تأثيرات الجليتش والأنيمشن",
       syncingArchives: "تحميل المشاريع والملف التعريفي",
       accessGranted: "تم التحميل // مرحباً بك",
       progress: "التحميل",
       ageBadge: "17 سنة · مصر",
+      transferring: "جاري الانتقال إلى",
     },
     socials: {
       github: "جيت هاب",

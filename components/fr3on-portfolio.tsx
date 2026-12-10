@@ -108,6 +108,7 @@ export function Fr3onPortfolio() {
   const introStageRef = useRef(introStage)
   introStageRef.current = introStage
   const warpTimerRef = useRef<number | null>(null)
+  const warpScrollTimerRef = useRef<number | null>(null)
   const langTimerRef = useRef<number | null>(null)
   const sectionPulseTimerRef = useRef<number | null>(null)
 
@@ -161,7 +162,7 @@ export function Fr3onPortfolio() {
     [locale],
   )
 
-  // Automatic cinematic glitch preloader (no click required)
+  // Automatic ~5s cinematic glitch preloader (no click required)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (prefersReduced) {
@@ -170,14 +171,14 @@ export function Fr3onPortfolio() {
       return
     }
 
-    const duration = 1700
+    const duration = 4250
     const start = performance.now()
     let raf = 0
 
     const tick = (now: number) => {
       const elapsed = now - start
       const ratio = Math.min(1, elapsed / duration)
-      const eased = 1 - Math.pow(1 - ratio, 2.2)
+      const eased = 1 - Math.pow(1 - ratio, 1.8)
       setIntroPercent(Math.round(eased * 100))
       if (ratio < 1) {
         raf = window.requestAnimationFrame(tick)
@@ -189,7 +190,7 @@ export function Fr3onPortfolio() {
     raf = window.requestAnimationFrame(tick)
     const finishTimer = window.setTimeout(() => {
       setIntroStage("done")
-    }, duration + 740)
+    }, duration + 750)
 
     return () => {
       window.cancelAnimationFrame(raf)
@@ -237,7 +238,7 @@ export function Fr3onPortfolio() {
     return () => observer.disconnect()
   }, [])
 
-  // Bidirectional Appear & Disappear Scroll Engine for all annotated elements
+  // Bidirectional Appear & Disappear Scroll Engine (IntersectionObserver + rAF scroll sync)
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"))
     if (!targets.length) return
@@ -248,32 +249,63 @@ export function Fr3onPortfolio() {
       return
     }
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const el = entry.target as HTMLElement
-          if (introStageRef.current === "booting" && el.hasAttribute("data-hero-reveal")) {
-            return
-          }
-          if (entry.isIntersecting) {
-            el.setAttribute("data-visible", "true")
-            const sectionId = el.getAttribute("data-section-title")
-            if (sectionId) {
-              setHeadingPulse((prev) => ({
-                ...prev,
-                [sectionId]: (prev[sectionId] ?? 0) + 1,
-              }))
-            }
-          } else {
+    const syncVisibility = () => {
+      const vh = window.innerHeight || 800
+      const topCut = vh * 0.06
+      const bottomCut = vh * 0.94
+
+      targets.forEach((el) => {
+        if (introStageRef.current === "booting" && el.hasAttribute("data-hero-reveal")) {
+          if (el.getAttribute("data-visible") !== "false") {
             el.setAttribute("data-visible", "false")
           }
-        })
-      },
-      { threshold: 0.02, rootMargin: "-8% 0px -8% 0px" },
-    )
+          return
+        }
+
+        const rect = el.getBoundingClientRect()
+        const inView = rect.bottom > topCut && rect.top < bottomCut
+        const prev = el.getAttribute("data-visible")
+
+        if (inView && prev !== "true") {
+          el.setAttribute("data-visible", "true")
+          const sectionId = el.getAttribute("data-section-title")
+          if (sectionId) {
+            setHeadingPulse((p) => ({
+              ...p,
+              [sectionId]: (p[sectionId] ?? 0) + 1,
+            }))
+          }
+        } else if (!inView && prev !== "false") {
+          el.setAttribute("data-visible", "false")
+        }
+      })
+    }
+
+    let rafId = 0
+    const scheduleSync = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        syncVisibility()
+      })
+    }
+
+    const revealObserver = new IntersectionObserver(scheduleSync, {
+      threshold: [0, 0.1, 0.25],
+      rootMargin: "-6% 0px -6% 0px",
+    })
 
     targets.forEach((el) => revealObserver.observe(el))
-    return () => revealObserver.disconnect()
+    window.addEventListener("scroll", scheduleSync, { passive: true })
+    window.addEventListener("resize", scheduleSync, { passive: true })
+    syncVisibility()
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      revealObserver.disconnect()
+      window.removeEventListener("scroll", scheduleSync)
+      window.removeEventListener("resize", scheduleSync)
+    }
   }, [])
 
   // Release Hero reveal stagger once the glitch intro curtain opens
@@ -288,7 +320,7 @@ export function Fr3onPortfolio() {
     })
   }, [introStage])
 
-  // Animated Navbar / CTA Glitch-Warp Navigation
+  // Dramatic Navbar / CTA Glitch-Portal Transfer Navigation
   const scrollToSection = useCallback(
     (id: string, labelOverride?: string) => {
       setNavOpen(false)
@@ -296,20 +328,33 @@ export function Fr3onPortfolio() {
       const bannerLabel = labelOverride ?? (chapter ? `${chapter.index} // ${chapter.label}` : id.toUpperCase())
 
       if (warpTimerRef.current) window.clearTimeout(warpTimerRef.current)
+      if (warpScrollTimerRef.current) window.clearTimeout(warpScrollTimerRef.current)
       if (sectionPulseTimerRef.current) window.clearTimeout(sectionPulseTimerRef.current)
 
       setWarpBanner({ id: Date.now(), label: bannerLabel })
-      warpTimerRef.current = window.setTimeout(() => setWarpBanner(null), 450)
 
       const target = document.getElementById(id)
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" })
-        setWarpedSectionId(id)
-        setHeadingPulse((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }))
+        // Jump seamlessly while portal overlay peaks, then burst open into fresh reveals
+        warpScrollTimerRef.current = window.setTimeout(() => {
+          const reveals = Array.from(target.querySelectorAll<HTMLElement>("[data-reveal]"))
+          reveals.forEach((el) => el.setAttribute("data-visible", "false"))
+
+          target.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" })
+          setWarpedSectionId(id)
+          setHeadingPulse((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }))
+
+          window.requestAnimationFrame(() => {
+            reveals.forEach((el) => el.setAttribute("data-visible", "true"))
+          })
+        }, 280)
+
         sectionPulseTimerRef.current = window.setTimeout(() => {
           setWarpedSectionId((cur) => (cur === id ? null : cur))
-        }, 700)
+        }, 1050)
       }
+
+      warpTimerRef.current = window.setTimeout(() => setWarpBanner(null), 920)
     },
     [t.nav],
   )
@@ -326,13 +371,15 @@ export function Fr3onPortfolio() {
     t.builds.projects.find((p) => p.id === selectedProjectId) ?? t.builds.projects[0]
 
   const introStatus =
-    introPercent < 35
+    introPercent < 25
       ? t.intro.sysBoot
-      : introPercent < 70
+      : introPercent < 55
         ? t.intro.loadingTelemetry
-        : introPercent < 96
-          ? t.intro.syncingArchives
-          : t.intro.accessGranted
+        : introPercent < 80
+          ? t.intro.calibratingMatrix
+          : introPercent < 98
+            ? t.intro.syncingArchives
+            : t.intro.accessGranted
 
   const revealDelay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as React.CSSProperties
 
@@ -399,9 +446,13 @@ export function Fr3onPortfolio() {
       {/* ══════════════════════ NAVBAR WARP TRANSITION OVERLAY ══════════════════════ */}
       {warpBanner && (
         <div key={warpBanner.id} className="nav-warp-flash" aria-hidden="true">
-          <div className="border border-white/40 bg-[#050505]/95 px-6 py-2.5 font-mono text-xs font-semibold tracking-[0.24em] text-[#f4f4f2] uppercase shadow-[0_0_32px_rgba(244,244,242,0.25)]">
+          <span className="font-mono text-[10px] tracking-[0.28em] text-neutral-400 uppercase">
+            {t.intro.transferring}
+          </span>
+          <div className="border border-white/60 bg-[#050505] px-7 py-3 font-mono text-sm font-bold tracking-[0.26em] text-[#f4f4f2] uppercase shadow-[0_0_40px_rgba(244,244,242,0.3)]">
             {warpBanner.label}
           </div>
+          <div className="nav-warp-bar" />
         </div>
       )}
 
