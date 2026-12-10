@@ -77,7 +77,8 @@ export const FR3ON_IDENTITY = {
     { label: "FUN FACT", value: "I build what I want to see" },
   ],
 
-  copyright: "FR3ON © 2026",
+  copyright: "© 2026 FR3ON. ALL RIGHTS RESERVED.",
+  rightsCredit: "BUILT & ENGINEERED BY FR3ON · ZAVERO STUDIO",
 }
 
 export const VERIFIED_PROJECTS: Project[] = [
@@ -258,6 +259,7 @@ export interface PortfolioContent {
   footer: {
     motto: string
     copyright: string
+    rightsCredit: string
   }
   guardian: {
     name: string
@@ -394,6 +396,7 @@ export const PORTFOLIO_COPY: PortfolioContent = {
     footer: {
       motto: FR3ON_IDENTITY.footerMotto,
       copyright: FR3ON_IDENTITY.copyright,
+      rightsCredit: FR3ON_IDENTITY.rightsCredit,
     },
     guardian: {
       name: "SENTINEL-01",

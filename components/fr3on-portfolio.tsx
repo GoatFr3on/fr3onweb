@@ -1355,42 +1355,53 @@ export function Fr3onPortfolio() {
           </div>
         </section>
 
-        {/* ══════════════════════ FOOTER ══════════════════════ */}
+        {/* ══════════════════════ FOOTER & COPYRIGHT ══════════════════════ */}
         <footer className="border-t border-white/15 bg-[#050505]">
           <div
             data-reveal="bottom"
-            className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-x border-white/10 px-4 py-6 font-mono text-[10px] tracking-[0.18em] text-neutral-400 uppercase sm:px-8"
+            className="mx-auto max-w-[1440px] border-x border-white/10 px-4 py-7 pr-24 font-mono text-[10px] tracking-[0.16em] text-neutral-400 uppercase sm:px-8 sm:py-8 sm:pr-48"
           >
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={FR3ON_IDENTITY.socials.github}
-                target="_blank"
-                rel="noreferrer"
-                className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
-              >
-                <Github className="h-3.5 w-3.5" /> {t.socials.github}
-              </a>
-              <a
-                href={FR3ON_IDENTITY.socials.tiktok}
-                target="_blank"
-                rel="noreferrer"
-                className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
-              >
-                <TikTokIcon size={13} /> {t.socials.tiktok}
-              </a>
-              <a
-                href={FR3ON_IDENTITY.socials.discordServer}
-                target="_blank"
-                rel="noreferrer"
-                className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
-              >
-                <MessageSquare className="h-3.5 w-3.5" /> {t.socials.discord}
-              </a>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <a
+                  href={FR3ON_IDENTITY.socials.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
+                >
+                  <Github className="h-3.5 w-3.5" /> {t.socials.github}
+                </a>
+                <a
+                  href={FR3ON_IDENTITY.socials.tiktok}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
+                >
+                  <TikTokIcon size={13} /> {t.socials.tiktok}
+                </a>
+                <a
+                  href={FR3ON_IDENTITY.socials.discordServer}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glitch-btn flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[#f4f4f2]"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" /> {t.socials.discord}
+                </a>
+              </div>
+
+              <span className="hidden tracking-[0.2em] text-neutral-300 md:inline">
+                {t.footer.motto}
+              </span>
             </div>
-            <span className="hidden sm:inline">{t.footer.motto}</span>
-            <span className="text-[#f4f4f2]">
-              {t.footer.copyright}
-            </span>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-[9.5px] sm:text-[10px]">
+              <span className="font-semibold tracking-[0.18em] text-[#f4f4f2]">
+                {t.footer.copyright}
+              </span>
+              <span className="tracking-[0.16em] text-neutral-500">
+                {t.footer.rightsCredit}
+              </span>
+            </div>
           </div>
         </footer>
       </main>
