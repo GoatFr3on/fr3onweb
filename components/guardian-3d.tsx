@@ -62,10 +62,13 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
   const hasInteractedRef = useRef(false)
   const lastChapterRef = useRef(activeChapter)
   const lastPrankEndedRef = useRef(0)
+  const lastAutoSpeakAtRef = useRef(0)
+  const lastScanAtRef = useRef(0)
   const rapidClicksRef = useRef<number[]>([])
   const bubbleTimerRef = useRef<number | null>(null)
   const prankTimersRef = useRef<number[]>([])
   const animResetTimerRef = useRef<number | null>(null)
+  const chapterSpeakDebounceRef = useRef<number | null>(null)
 
   const [webglFailed, setWebglFailed] = useState(false)
   const [speechText, setSpeechText] = useState<string | null>(null)
@@ -210,7 +213,16 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       const dy = window.scrollY - lastScrollY
       lastScrollY = window.scrollY
       scrollPulseRef.current = THREE.MathUtils.clamp(dy * 0.04, -0.75, 0.75)
-      if (prankPhaseRef.current === "idle" && Math.abs(dy) > 26 && animRef.current === "idle") {
+
+      // Throttle visual scan animation so continuous rapid scrolling never spams timers
+      const now = Date.now()
+      if (
+        prankPhaseRef.current === "idle" &&
+        Math.abs(dy) > 35 &&
+        animRef.current === "idle" &&
+        now - lastScanAtRef.current > 2400
+      ) {
+        lastScanAtRef.current = now
         animRef.current = "scan"
         setAnimState("scan")
         if (animResetTimerRef.current !== null) window.clearTimeout(animResetTimerRef.current)
@@ -219,7 +231,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
             animRef.current = "idle"
             setAnimState("idle")
           }
-        }, 900)
+        }, 850)
       }
     }
 
@@ -259,11 +271,15 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     }
   }, [introDone, triggerGunshotPrank])
 
-  // Preload key voice clips for active locale + greet after intro ends
+  // Preload key voice clips for active locale
   useEffect(() => {
     characterSfx.preloadClips(locale, [
       "greet-0",
       "greet-1",
+      "scroll-0",
+      "scroll-1",
+      "scroll-2",
+      "scroll-3",
       "poke-0",
       "poke-1",
       "poke-2",
@@ -279,6 +295,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       const list = tRef.current.greetings
       const idx = Math.floor(Math.random() * list.length)
       const line = list[idx] ?? list[0]
+      lastAutoSpeakAtRef.current = Date.now()
       triggerAnim("wave", 2000)
       characterSfx.playServoChirp(580)
       showBubble(line, 4400, `greet-${idx}`, false)
@@ -291,41 +308,69 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     if (!introDone) return
     if (prankPhaseRef.current !== "idle") return
     const line = t.greetings[0]
+    lastAutoSpeakAtRef.current = Date.now()
     triggerAnim("nod", 1300)
     showBubble(line, 3800, "greet-0", false)
   }, [locale]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // React to scroll chapter transitions
+  // Debounced scroll commentary: waits until scrolling settles + enforces 24s quiet cooldown
+  // so rapid scrolling never freezes/queues speech or overwhelms the visitor.
   useEffect(() => {
     if (!introDone) return
     if (activeChapter === lastChapterRef.current) return
     lastChapterRef.current = activeChapter
     if (prankPhaseRef.current !== "idle") return
 
-    const notes = tRef.current.scrollNotes
-    const idx = Math.floor(Math.random() * notes.length)
-    const line = notes[idx] ?? notes[0]
-    triggerAnim("excited", 1350)
-    if (Math.random() > 0.3) {
+    if (chapterSpeakDebounceRef.current !== null) {
+      window.clearTimeout(chapterSpeakDebounceRef.current)
+    }
+
+    chapterSpeakDebounceRef.current = window.setTimeout(() => {
+      chapterSpeakDebounceRef.current = null
+      if (prankPhaseRef.current !== "idle") return
+      if (characterSfx.isSpeaking()) return
+
+      const now = Date.now()
+      if (now - lastAutoSpeakAtRef.current < 24000) {
+        return
+      }
+
+      const notes = tRef.current.scrollNotes
+      const idx = Math.floor(Math.random() * notes.length)
+      const line = notes[idx] ?? notes[0]
+      lastAutoSpeakAtRef.current = now
+      triggerAnim("excited", 1350)
       characterSfx.playServoChirp(Math.random() > 0.5 ? 640 : 500)
       showBubble(line, 3600, `scroll-${idx}`, false)
+    }, 480)
+
+    return () => {
+      if (chapterSpeakDebounceRef.current !== null) {
+        window.clearTimeout(chapterSpeakDebounceRef.current)
+        chapterSpeakDebounceRef.current = null
+      }
     }
   }, [activeChapter, introDone, showBubble, triggerAnim])
 
-  // Playful idle check-in every ~26s
+  // Subtle rare idle check-in (60s interval, only if quiet for >= 45s) so visitors aren't annoyed
   useEffect(() => {
     if (!introDone) return
     const interval = window.setInterval(() => {
       if (prankPhaseRef.current !== "idle" || document.hidden) return
+      if (characterSfx.isSpeaking()) return
+      const now = Date.now()
+      if (now - lastAutoSpeakAtRef.current < 45000) return
+
       const jokes = tRef.current.idleJokes
       const idx = Math.floor(Math.random() * jokes.length)
       const line = jokes[idx] ?? jokes[0]
       const modes: SentinelAnim[] = ["wave", "scan", "nod", "excited"]
       const mode = modes[Math.floor(Math.random() * modes.length)]
+      lastAutoSpeakAtRef.current = now
       triggerAnim(mode, 1800)
       characterSfx.playServoChirp(540)
       showBubble(line, 4400, `idle-${idx}`, false)
-    }, 26000)
+    }, 60000)
     return () => window.clearInterval(interval)
   }, [introDone, showBubble, triggerAnim])
 
@@ -1065,6 +1110,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       clearPrankTimers()
       if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current)
       if (animResetTimerRef.current !== null) window.clearTimeout(animResetTimerRef.current)
+      if (chapterSpeakDebounceRef.current !== null) window.clearTimeout(chapterSpeakDebounceRef.current)
       onPrankShake(false)
     }
   }, [clearPrankTimers, onPrankShake])

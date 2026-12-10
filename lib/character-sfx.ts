@@ -5,9 +5,8 @@ import type { Locale } from "@/lib/portfolio-data"
 
 /**
  * High-priority Voice & Procedural SFX Engine for the 3D Sentinel character.
- * Combines pre-rendered neural Arabic/English voice buffers (Web Audio boosted above
- * background racing music via automatic audio ducking) with procedural SFX + Web Speech fallback.
- * Audio stays permanently active so the character's interactions are always heard.
+ * Boosts speech & gunshot audio cleanly above background racing music via smooth ducking,
+ * prevents async overlap with sequence tokens, and guarantees zero stuttering on scroll.
  */
 class CharacterAudioEngine {
   private ctx: AudioContext | null = null
@@ -17,6 +16,8 @@ class CharacterAudioEngine {
   private activeVoiceSource: AudioBufferSourceNode | null = null
   private activeFallbackAudio: HTMLAudioElement | null = null
   private duckTimer: number | null = null
+  private speechSeq = 0
+  private speakingActive = false
 
   public readonly voiceEnabled = true
 
@@ -30,11 +31,11 @@ class CharacterAudioEngine {
       try {
         this.ctx = new Ctx()
         const compressor = this.ctx.createDynamicsCompressor()
-        compressor.threshold.setValueAtTime(-12, this.ctx.currentTime)
+        compressor.threshold.setValueAtTime(-10, this.ctx.currentTime)
         compressor.ratio.setValueAtTime(4, this.ctx.currentTime)
 
         const gain = this.ctx.createGain()
-        gain.gain.setValueAtTime(1.15, this.ctx.currentTime)
+        gain.gain.setValueAtTime(1.25, this.ctx.currentTime)
         gain.connect(compressor)
         compressor.connect(this.ctx.destination)
         this.masterGain = gain
@@ -58,13 +59,18 @@ class CharacterAudioEngine {
     this.ensureContext()
   }
 
-  private beginDuck(durationMs = 4500) {
+  public isSpeaking(): boolean {
+    return this.speakingActive
+  }
+
+  private beginDuck(durationMs = 4200) {
     racingAudio.setDucked(true)
     if (this.duckTimer !== null && typeof window !== "undefined") {
       window.clearTimeout(this.duckTimer)
     }
     if (typeof window !== "undefined") {
       this.duckTimer = window.setTimeout(() => {
+        this.speakingActive = false
         racingAudio.setDucked(false)
         this.duckTimer = null
       }, durationMs)
@@ -72,6 +78,7 @@ class CharacterAudioEngine {
   }
 
   private endDuck() {
+    this.speakingActive = false
     if (this.duckTimer !== null && typeof window !== "undefined") {
       window.clearTimeout(this.duckTimer)
       this.duckTimer = null
@@ -156,7 +163,7 @@ class CharacterAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(300, now + offset + 0.065)
 
       gain.gain.setValueAtTime(0.001, now + offset)
-      gain.gain.linearRampToValueAtTime(0.24, now + offset + 0.01)
+      gain.gain.linearRampToValueAtTime(0.28, now + offset + 0.01)
       gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.075)
 
       osc.connect(gain)
@@ -168,7 +175,7 @@ class CharacterAudioEngine {
 
   /** Punchy gunshot crack + low-end boom louder than music */
   public playGunshot() {
-    this.beginDuck(3200)
+    this.beginDuck(3400)
     const out = this.getOutputNode()
     const ctx = this.ctx
     if (!ctx || !out) return
@@ -191,7 +198,7 @@ class CharacterAudioEngine {
     filter.frequency.exponentialRampToValueAtTime(240, now + 0.38)
 
     const noiseGain = ctx.createGain()
-    noiseGain.gain.setValueAtTime(0.85, now)
+    noiseGain.gain.setValueAtTime(0.95, now)
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44)
 
     noise.connect(filter)
@@ -205,7 +212,7 @@ class CharacterAudioEngine {
     sub.frequency.setValueAtTime(175, now)
     sub.frequency.exponentialRampToValueAtTime(32, now + 0.28)
 
-    subGain.gain.setValueAtTime(0.75, now)
+    subGain.gain.setValueAtTime(0.82, now)
     subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3)
 
     sub.connect(subGain)
@@ -228,8 +235,8 @@ class CharacterAudioEngine {
     osc.frequency.setValueAtTime(980, now)
 
     gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.08)
-    gain.gain.setValueAtTime(0.18, now + 1.2)
+    gain.gain.linearRampToValueAtTime(0.2, now + 0.08)
+    gain.gain.setValueAtTime(0.2, now + 1.2)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.75)
 
     osc.connect(gain)
@@ -240,7 +247,7 @@ class CharacterAudioEngine {
 
   /** Playful glitch rewind chime when revealing the prank */
   public playPrankRewind() {
-    this.beginDuck(3200)
+    this.beginDuck(3400)
     const out = this.getOutputNode()
     const ctx = this.ctx
     if (!ctx || !out) return
@@ -253,7 +260,7 @@ class CharacterAudioEngine {
       osc.frequency.setValueAtTime(freq, now + i * 0.06)
 
       gain.gain.setValueAtTime(0.001, now + i * 0.06)
-      gain.gain.linearRampToValueAtTime(0.22, now + i * 0.06 + 0.02)
+      gain.gain.linearRampToValueAtTime(0.24, now + i * 0.06 + 0.02)
       gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.16)
 
       osc.connect(gain)
@@ -265,7 +272,10 @@ class CharacterAudioEngine {
 
   private stopCurrentSpeech() {
     try {
-      this.activeVoiceSource?.stop()
+      if (this.activeVoiceSource) {
+        this.activeVoiceSource.onended = null
+        this.activeVoiceSource.stop()
+      }
     } catch {
       // already stopped
     }
@@ -279,36 +289,36 @@ class CharacterAudioEngine {
   }
 
   /**
-   * Speaks dialogue aloud cleanly in Egyptian Arabic or English:
-   * 1. Pre-rendered neural MP3 clip via unlocked Web Audio GainNode (1.6x boost) + music ducking
-   * 2. Fallback HTMLAudioElement at max volume
-   * 3. Web Speech API fallback
+   * Speaks dialogue aloud cleanly in clear Arabic or English above ducked background music.
    */
   public speak(text: string, locale: Locale, clipKey?: string) {
     if (typeof window === "undefined") return
+    const seq = ++this.speechSeq
     this.stopCurrentSpeech()
-    this.beginDuck(4600)
+    this.speakingActive = true
+    this.beginDuck(4500)
 
     if (clipKey) {
       const url = `/media/voice/${locale}/${clipKey}.mp3`
-      void this.playVoiceClipUrl(url, text, locale)
+      void this.playVoiceClipUrl(url, text, locale, seq)
       return
     }
 
-    this.speakWithSpeechApi(text, locale)
+    this.speakWithSpeechApi(text, locale, seq)
   }
 
-  private async playVoiceClipUrl(url: string, fallbackText: string, locale: Locale) {
+  private async playVoiceClipUrl(url: string, fallbackText: string, locale: Locale, seq: number) {
     const out = this.getOutputNode()
     const ctx = this.ctx
     if (ctx && out) {
       const buffer = await this.loadVoiceBuffer(url)
+      if (seq !== this.speechSeq) return
       if (buffer) {
         this.stopCurrentSpeech()
         const src = ctx.createBufferSource()
         src.buffer = buffer
         const speechBoost = ctx.createGain()
-        speechBoost.gain.setValueAtTime(1.65, ctx.currentTime)
+        speechBoost.gain.setValueAtTime(2.0, ctx.currentTime)
         src.connect(speechBoost)
         speechBoost.connect(out)
         src.onended = () => {
@@ -318,12 +328,13 @@ class CharacterAudioEngine {
           }
         }
         this.activeVoiceSource = src
+        this.beginDuck(Math.max(1800, Math.ceil(buffer.duration * 1000) + 250))
         src.start(0)
         return
       }
     }
 
-    // Fallback: HTMLAudioElement (still plays louder than ducked background track)
+    if (seq !== this.speechSeq) return
     try {
       const audio = new Audio(url)
       audio.volume = 1
@@ -341,12 +352,14 @@ class CharacterAudioEngine {
       await audio.play()
       return
     } catch {
-      this.speakWithSpeechApi(fallbackText, locale)
+      if (seq === this.speechSeq) {
+        this.speakWithSpeechApi(fallbackText, locale, seq)
+      }
     }
   }
 
-  private speakWithSpeechApi(text: string, locale: Locale) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+  private speakWithSpeechApi(text: string, locale: Locale, seq: number) {
+    if (seq !== this.speechSeq || typeof window === "undefined" || !("speechSynthesis" in window)) {
       this.endDuck()
       return
     }
@@ -356,8 +369,8 @@ class CharacterAudioEngine {
       if (synth.paused) synth.resume()
 
       const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = locale === "ar" ? "ar-EG" : "en-US"
-      utterance.rate = 1.02
+      utterance.lang = locale === "ar" ? "ar-SA" : "en-US"
+      utterance.rate = 1.0
       utterance.pitch = 0.94
       utterance.volume = 1
 
@@ -372,6 +385,7 @@ class CharacterAudioEngine {
       utterance.onerror = () => this.endDuck()
 
       window.setTimeout(() => {
+        if (seq !== this.speechSeq) return
         try {
           synth.speak(utterance)
         } catch {

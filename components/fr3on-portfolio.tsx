@@ -20,7 +20,7 @@ import {
   Volume2,
   X,
 } from "lucide-react"
-import { racingAudio } from "@/lib/audio"
+import { racingAudio, type RacingMediaPair } from "@/lib/audio"
 import { FR3ON_IDENTITY, PORTFOLIO_COPY, TECH_CATEGORIES, type Locale } from "@/lib/portfolio-data"
 import dynamic from "next/dynamic"
 import { TikTokIcon } from "@/components/tiktok-icon"
@@ -98,6 +98,7 @@ export function Fr3onPortfolio() {
   const [introPercent, setIntroPercent] = useState(0)
   const [navOpen, setNavOpen] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [activeMedia, setActiveMedia] = useState<RacingMediaPair | null>(null)
   const [selectedProjectId, setSelectedProjectId] = useState<string>("zavero-studio-hub")
   const [activeCommand, setActiveCommand] = useState<ConsoleCommand>("all")
   const [activeChapter, setActiveChapter] = useState<string>("identity")
@@ -192,22 +193,29 @@ export function Fr3onPortfolio() {
     }
   }, [])
 
-  // Initialize audio & muted racing background video
+  // Initialize synced multi-track audio & paired racing background video
   useEffect(() => {
     racingAudio.init()
-    const syncAudio = () => setIsPlaying(racingAudio.isPlaying)
+    const syncAudio = () => {
+      setIsPlaying(racingAudio.isPlaying)
+      setActiveMedia(racingAudio.getCurrentPair())
+    }
     const unsubscribe = racingAudio.subscribe(syncAudio)
     syncAudio()
-
-    const vid = videoRef.current
-    if (vid) {
-      vid.play().catch(() => {})
-    }
 
     return () => {
       unsubscribe()
     }
   }, [])
+
+  // Play paired background video cleanly whenever the active media pair switches
+  useEffect(() => {
+    if (!activeMedia) return
+    const vid = videoRef.current
+    if (vid) {
+      vid.play().catch(() => {})
+    }
+  }, [activeMedia])
 
   // Track active navigation chapter
   useEffect(() => {
@@ -446,17 +454,20 @@ export function Fr3onPortfolio() {
 
       {/* ══════════════════════ FIXED MONOCHROME RACING VIDEO BACKDROP ══════════════════════ */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050505]" aria-hidden="true">
-        <video
-          ref={videoRef}
-          className="race-video-media"
-          src="/media/racing-bg.mp4"
-          poster="/media/racing-poster.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-        />
+        {activeMedia && (
+          <video
+            key={activeMedia.videoSrc}
+            ref={videoRef}
+            className="race-video-media"
+            src={activeMedia.videoSrc}
+            poster={activeMedia.posterSrc}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          />
+        )}
         <div
           className="absolute inset-0"
           style={{
