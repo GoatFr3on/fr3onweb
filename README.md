@@ -1,6 +1,6 @@
 # Fr3on Portfolio
 
-The official portfolio of Fr3on, an Egypt-based software developer and project builder. The site presents selected work in a cinematic, snowbound gothic visual style.
+The official portfolio of Fr3on, an Egypt-based software developer and project builder. Designed with a high-contrast black-and-white editorial layout, a responsive racing car video backdrop, and an integrated energetic soundtrack.
 
 ## Featured work
 
@@ -10,31 +10,30 @@ The official portfolio of Fr3on, an Egypt-based software developer and project b
 
 ## Site sections
 
-- **The Palace** — Fr3on's profile, focus, and identity.
-- **The Kingdoms** — selected projects.
-- **The Archives** — languages, frameworks, backend tools, and databases.
-- **The Oracle** — a terminal-style profile summary; it is a visual interface, not a connected AI service.
-- **Zavero Studio** — studio overview and related links.
+- **Identity** — Fr3on's profile, focus, and builder manifesto.
+- **Selected Builds** — interactive dossier showcase for featured projects.
+- **Tech Stack** — languages, frontend, backend, and database tools.
+- **Zavero Studio** — studio overview and social links.
+- **Profile Console** — interactive read-only command shell for profile details.
 
 ## Technology
 
-Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Lucide icons, and the Web Audio API for soundtrack analysis and visual effects.
+Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, and Lucide icons.
 
-The home page uses responsive lightweight SVG artwork for its cinematic background, a soundtrack at `public/phonkegypt.mp3`, and local project artwork in `public/images/empire/`. Separate desktop and portrait scenes keep mobile rendering light. Browsers can block audible autoplay; the site attempts playback on entry and starts it on the visitor's first interaction if required.
+The homepage uses a responsive racing video background at `public/media/racing-bg.mp4`, a poster frame at `public/media/racing-poster.jpg`, an energetic soundtrack at `public/media/racing-track.mp3`, and local assets in `public/images/empire/`.
 
 ## Local development
 
 ```bash
 npm install
-npm run dev -- --port 3003 --hostname 0.0.0.0
+npm run dev
 ```
-
-Open `http://localhost:3003` on the computer. A phone on the same local network can use the computer's LAN address with port `3003`.
 
 ## Links
 
 - Website: <https://fr3on.dev/>
 - GitHub: <https://github.com/goatfr3on>
+- TikTok: <https://www.tiktok.com/@goatfr3on>
 - Discord community: <https://discord.gg/tUhrNaGPCK>
 - Alza Bot: <https://alzabot.is-a.dev/>
 - Kriol Bot: <https://kriolbot.pntr.dev/>

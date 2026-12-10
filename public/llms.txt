@@ -1,6 +1,6 @@
 # Fr3on
 
-> Official portfolio of Fr3on, an Egypt-based software developer and project builder. The site showcases web experiences, Discord applications, technical skills, and Zavero Studio in a cinematic Egyptian-inspired interface.
+> Official portfolio of Fr3on, an Egypt-based software developer and project builder. The site showcases web experiences, Discord applications, technical skills, and Zavero Studio in a high-contrast monochrome motorsport interface.
 
 ## About
 
@@ -14,22 +14,22 @@ Fr3on builds web applications and Discord software, with a focus on practical, r
 
 ## Website sections
 
-- [Home](https://fr3on.dev/): Main portfolio and navigation.
-- The Palace: Profile, focus, and identity.
-- The Kingdoms: Selected projects.
-- The Archives: Skills and technologies.
-- The Oracle: A terminal-style profile summary. It is not connected to an AI assistant.
-- Zavero Studio: Studio overview and community links.
+- [Home](https://fr3on.dev/): Main portfolio and interactive project showcase.
+- Identity & Profile: Profile, focus, and builder manifesto.
+- Selected Builds: Interactive project dossier for Zavero Studio, Alza Bot, and Kriol Bot.
+- Tech Stack: Languages, frontend, backend, and database tools.
+- Console: Terminal-style profile summary. It is not connected to an AI assistant.
+- Zavero Studio: Studio overview and social links.
 
 ## Contact
 
 - [GitHub](https://github.com/goatfr3on)
+- [TikTok](https://www.tiktok.com/@goatfr3on)
 - [Discord profile](https://discord.com/users/899513733599096843)
 - [Discord community](https://discord.gg/tUhrNaGPCK)
 
 ## Site details
 
 - Canonical website: <https://fr3on.dev/>
-- The homepage is a single-page portfolio with an Egyptian-inspired visual theme.
-- The background video and soundtrack are presentation media; the soundtrack attempts to autoplay, subject to browser audio policies.
+- The homepage features a monochrome motorsport video backdrop and user-controlled soundtrack player.
 - Google Search Console verification is maintained in the page metadata.

@@ -1,14 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
-import { ScarabCursor } from "@/components/scarab-cursor"
-import { SandTrail } from "@/components/sand-trail"
-import { EternalRealm } from "@/components/eternal-realm"
-import { SectionModal } from "@/components/section-modal"
+import { useEffect } from "react"
+import { Fr3onPortfolio } from "@/components/fr3on-portfolio"
 
-export default function EternalEmpirePage() {
-  const [activeSection, setActiveSection] = useState<string | null>(null)
-
+export default function HomePage() {
   useEffect(() => {
     const blockClipboard = (event: Event) => event.preventDefault()
     const blockCopyShortcuts = (event: KeyboardEvent) => {
@@ -32,20 +27,9 @@ export default function EternalEmpirePage() {
     }
   }, [])
 
-  const handleOpenSection = useCallback((section: string) => {
-    setActiveSection(section)
-  }, [])
-
-  const handleCloseSection = useCallback(() => {
-    setActiveSection(null)
-  }, [])
-
   return (
     <div className="font-sans antialiased">
-      <ScarabCursor />
-      <SandTrail />
-      <EternalRealm onOpenSection={handleOpenSection} />
-      <SectionModal section={activeSection} onClose={handleCloseSection} />
+      <Fr3onPortfolio />
     </div>
   )
 }

@@ -60,7 +60,8 @@ const config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-cinzel)", "Cinzel", "Georgia", "serif"],
+        display: ["var(--font-display)", "Syne", "sans-serif"],
+        serif: ["var(--font-display)", "Syne", "Georgia", "serif"],
         sans: ["var(--font-inter)", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },

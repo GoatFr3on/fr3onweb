@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from "next"
-import { Cinzel, Inter, JetBrains_Mono } from "next/font/google"
+import { Inter, JetBrains_Mono, Syne } from "next/font/google"
 import { FR3ON_IDENTITY, VERIFIED_PROJECTS } from "@/lib/portfolio-data"
 import "./globals.css"
-import "./citadel.css"
 
 const siteTitle = "Fr3on | Software Developer & Project Builder"
 const siteDescription =
   "The official portfolio of Fr3on, an Egypt-based software developer building web experiences and Discord applications, including Zavero Studio, Alza Bot, and Kriol Bot."
 const siteUrl = "https://fr3on.dev"
 
-const cinzel = Cinzel({
+const syne = Syne({
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800", "900"],
-  variable: "--font-cinzel",
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
   display: "swap",
 })
 
@@ -58,17 +57,17 @@ export const metadata: Metadata = {
   publisher: "Zavero Studio",
   icons: {
     icon: [
-      { url: "/icon-32.png?v=fr3on-avatar-2", type: "image/png", sizes: "32x32" },
-      { url: "/icon-192.png?v=fr3on-avatar-2", type: "image/png", sizes: "192x192" },
-      { url: "/favicon.ico?v=fr3on-avatar-2", sizes: "any" },
+      { url: "/icon-32.png?v=fr3on-avatar-3", type: "image/png", sizes: "32x32" },
+      { url: "/icon-192.png?v=fr3on-avatar-3", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=fr3on-avatar-3", sizes: "any" },
     ],
-    shortcut: "/icon-32.png?v=fr3on-avatar-2",
-    apple: "/apple-icon.png?v=fr3on-avatar-2",
+    shortcut: "/icon-32.png?v=fr3on-avatar-3",
+    apple: "/apple-icon.png?v=fr3on-avatar-3",
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#080a10",
+  themeColor: "#050505",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -83,10 +82,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark scroll-smooth ${cinzel.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark scroll-smooth ${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="copy-protected bg-[#080a10] text-[#e7eaf1] antialiased selection:bg-[#C6A46A]/30 selection:text-[#F4ECD9]">
+      <body className="copy-protected bg-[#050505] font-sans text-[#f4f4f2] antialiased selection:bg-[#f4f4f2] selection:text-[#050505]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -104,6 +103,7 @@ export default function RootLayout({
                 url: siteUrl,
                 sameAs: [
                   FR3ON_IDENTITY.socials.github,
+                  FR3ON_IDENTITY.socials.tiktok,
                   FR3ON_IDENTITY.socials.discordUser,
                 ],
                 knowsAbout: [

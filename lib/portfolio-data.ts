@@ -21,11 +21,11 @@ export const FR3ON_IDENTITY = {
   name: "FR3ON",
   fullName: "Fr3on",
   title: "Software Developer & Project Builder",
-  empireTitle: "THE ETERNAL EMPIRE",
+  empireTitle: "MONOLITH STUDIO",
   location: "Egypt",
   status: "Open to Work",
   focus: "Web & Discord",
-  avatar: "/images/empire/fr3on-avatar.webp",
+  avatar: "/images/empire/fr3on-avatar.webp?v=3",
 
   typingLines: [
     "TURNING IDEAS INTO REAL PROJECTS",
@@ -48,6 +48,7 @@ export const FR3ON_IDENTITY = {
 
   socials: {
     github: "https://github.com/goatfr3on",
+    tiktok: "https://www.tiktok.com/@goatfr3on",
     discordUser: "https://discord.com/users/899513733599096843",
     discordServer: "https://discord.gg/tUhrNaGPCK",
   },
