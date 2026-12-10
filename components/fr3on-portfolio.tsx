@@ -23,6 +23,7 @@ import {
 import { racingAudio } from "@/lib/audio"
 import { FR3ON_IDENTITY, PORTFOLIO_COPY, TECH_CATEGORIES, type Locale } from "@/lib/portfolio-data"
 import { TikTokIcon } from "@/components/tiktok-icon"
+import { Guardian3D } from "@/components/guardian-3d"
 
 const LOCALE_STORAGE_KEY = "fr3on_locale"
 
@@ -98,6 +99,7 @@ export function Fr3onPortfolio() {
   const [warpBanner, setWarpBanner] = useState<{ id: number; label: string } | null>(null)
   const [warpedSectionId, setWarpedSectionId] = useState<string | null>(null)
   const [headingPulse, setHeadingPulse] = useState<Record<string, number>>({})
+  const [prankShaking, setPrankShaking] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const introStageRef = useRef(introStage)
   introStageRef.current = introStage
@@ -663,13 +665,13 @@ export function Fr3onPortfolio() {
         id="top"
         className={`relative z-10 w-full min-w-0 ${isLangMorphing ? "lang-morph-flash" : ""} ${
           warpedSectionId === "top" ? "section-warp-target" : ""
-        }`}
+        } ${prankShaking ? "prank-screen-shake" : ""}`}
       >
         {/* ══════════════════════ HERO STAGE ══════════════════════ */}
         <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1440px] flex-col justify-between border-x border-white/10 px-4 py-6 sm:px-8 sm:py-10">
           {/* Top Telemetry Strip */}
           <div
-            data-reveal="glitch"
+            data-reveal="top"
             data-hero-reveal
             style={revealDelay(40)}
             className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-4 font-mono text-[10px] tracking-[0.16em] text-neutral-300 uppercase sm:tracking-[0.2em]"
@@ -805,7 +807,7 @@ export function Fr3onPortfolio() {
 
           {/* Bottom Scroll Bar */}
           <div
-            data-reveal="glitch"
+            data-reveal="bottom"
             data-hero-reveal
             style={revealDelay(220)}
             className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 font-mono text-[10px] tracking-[0.16em] text-neutral-400 uppercase sm:tracking-[0.2em]"
@@ -829,7 +831,7 @@ export function Fr3onPortfolio() {
         >
           <div className="mx-auto max-w-[1440px] border-x border-white/10 px-4 py-16 sm:px-8 sm:py-24">
             <div
-              data-reveal="glitch"
+              data-reveal="slice"
               data-section-title="identity"
               className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6"
             >
@@ -852,7 +854,7 @@ export function Fr3onPortfolio() {
 
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
               {/* Left Column: Clean Spec Dossier Card (Portrait Image Removed) */}
-              <div className="min-w-0 lg:col-span-4" data-reveal="left" style={revealDelay(80)}>
+              <div className="min-w-0 lg:col-span-4" data-reveal="blood" style={revealDelay(80)}>
                 <div className="border border-white/25 bg-[#0a0a0a] p-5">
                   <div className="flex items-center justify-between border-b border-white/15 pb-4">
                     <div>
@@ -916,7 +918,7 @@ export function Fr3onPortfolio() {
                     {t.identity.bioParagraphs.map((paragraph, index) => (
                       <p
                         key={index}
-                        data-reveal="glitch"
+                        data-reveal={index % 2 === 0 ? "top" : "bottom"}
                         style={revealDelay(140 + index * 80)}
                         className="border border-white/10 bg-[#090909] p-5 transition-colors hover:border-white/30"
                       >
@@ -928,7 +930,7 @@ export function Fr3onPortfolio() {
 
                 {/* Dedicated Roblox Game Tester & QA Feature Panel */}
                 <div
-                  data-reveal="glitch"
+                  data-reveal="crazy"
                   style={revealDelay(200)}
                   className="border border-white/30 bg-[#0b0b0b] p-5 sm:p-6"
                 >
@@ -962,7 +964,7 @@ export function Fr3onPortfolio() {
                   </div>
                 </div>
 
-                <div data-reveal="glitch" style={revealDelay(240)}>
+                <div data-reveal="slice" style={revealDelay(240)}>
                   <p className="mb-3 font-mono text-[10px] tracking-[0.22em] text-neutral-400 uppercase">
                     {t.identity.principlesTitle}
                   </p>
@@ -994,7 +996,7 @@ export function Fr3onPortfolio() {
         >
           <div className="mx-auto max-w-[1440px] border-x border-white/10 px-4 py-14 sm:px-8 sm:py-20">
             <div
-              data-reveal="glitch"
+              data-reveal="top"
               data-section-title="builds"
               className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-5"
             >
@@ -1017,7 +1019,7 @@ export function Fr3onPortfolio() {
 
             {/* Compact Segmented Horizontal Selector Rail */}
             <div
-              data-reveal="glitch"
+              data-reveal="zoom"
               style={revealDelay(60)}
               className="grid gap-px border border-white/20 bg-white/20 sm:grid-cols-3"
               role="tablist"
@@ -1059,7 +1061,7 @@ export function Fr3onPortfolio() {
 
             {/* Compact Balanced Preview & Details Frame */}
             <div
-              data-reveal="glitch"
+              data-reveal="crazy"
               style={revealDelay(120)}
               className="border-x border-b border-white/20 bg-[#080808] p-4 sm:p-6"
             >
@@ -1172,7 +1174,7 @@ export function Fr3onPortfolio() {
         >
           <div className="mx-auto max-w-[1440px] border-x border-white/10 px-4 py-16 sm:px-8 sm:py-24">
             <div
-              data-reveal="glitch"
+              data-reveal="right"
               data-section-title="stack"
               className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6"
             >
@@ -1199,7 +1201,7 @@ export function Fr3onPortfolio() {
                 return (
                   <div
                     key={category.id}
-                    data-reveal="glitch"
+                    data-reveal={["left", "top", "blood", "bottom"][idx % 4]}
                     style={revealDelay(idx * 80)}
                     className="flex flex-col justify-between bg-[#070707] p-6 transition-colors hover:bg-[#0d0d0d]"
                   >
@@ -1240,7 +1242,7 @@ export function Fr3onPortfolio() {
           <div className="mx-auto max-w-[1440px] border-x border-white/10 px-4 py-16 sm:px-8 sm:py-24">
             <div className="grid gap-10 lg:grid-cols-12">
               <div
-                data-reveal="left"
+                data-reveal="blood"
                 data-section-title="zavero"
                 className="flex min-w-0 flex-col justify-between lg:col-span-5"
               >
@@ -1292,7 +1294,7 @@ export function Fr3onPortfolio() {
                 {t.zavero.extraInfo.map((info, index) => (
                   <div
                     key={index}
-                    data-reveal="glitch"
+                    data-reveal={["top", "crazy", "right", "bottom", "left", "slice"][index % 6]}
                     style={revealDelay(index * 65)}
                     className="glitch-btn flex flex-col justify-between bg-[#080808] p-5"
                   >
@@ -1318,7 +1320,7 @@ export function Fr3onPortfolio() {
         >
           <div className="mx-auto max-w-[1440px] border-x border-white/10 px-4 py-16 sm:px-8 sm:py-24">
             <div
-              data-reveal="glitch"
+              data-reveal="left"
               data-section-title="console"
               className="mb-8 flex flex-wrap items-end justify-between gap-4"
             >
@@ -1352,7 +1354,7 @@ export function Fr3onPortfolio() {
             </div>
 
             <div
-              data-reveal="glitch"
+              data-reveal="crazy"
               style={revealDelay(100)}
               className="border border-white/20 bg-[#080808] font-mono text-xs text-neutral-300"
             >
@@ -1449,7 +1451,7 @@ export function Fr3onPortfolio() {
         {/* ══════════════════════ FOOTER ══════════════════════ */}
         <footer className="border-t border-white/15 bg-[#050505]">
           <div
-            data-reveal="glitch"
+            data-reveal="bottom"
             className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-x border-white/10 px-4 py-6 font-mono text-[10px] tracking-[0.18em] text-neutral-400 uppercase sm:px-8"
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -1485,6 +1487,12 @@ export function Fr3onPortfolio() {
           </div>
         </footer>
       </main>
+      <Guardian3D
+        locale={locale}
+        activeChapter={activeChapter}
+        introDone={introStage === "done"}
+        onPrankShake={setPrankShaking}
+      />
     </div>
   )
 }

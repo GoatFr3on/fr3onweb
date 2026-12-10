@@ -261,6 +261,24 @@ export interface LocalizedPortfolioContent {
     motto: string
     copyright: string
   }
+  guardian: {
+    name: string
+    statusWatching: string
+    statusAiming: string
+    statusPrank: string
+    voiceOn: string
+    voiceOff: string
+    tapHint: string
+    greetings: string[]
+    scrollNotes: string[]
+    pokeLines: string[]
+    idleJokes: string[]
+    prankWarn: string
+    prankShot: string
+    prankDeathTitle: string
+    prankDeathSub: string
+    prankJk: string
+  }
   localeSwitchNotice: string
 }
 
@@ -380,6 +398,40 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
     footer: {
       motto: FR3ON_IDENTITY.footerMotto,
       copyright: FR3ON_IDENTITY.copyright,
+    },
+    guardian: {
+      name: "SENTINEL-01",
+      statusWatching: "TRACKING YOU",
+      statusAiming: "TARGET LOCKED",
+      statusPrank: "JUST KIDDING",
+      voiceOn: "VOICE ON",
+      voiceOff: "MUTED",
+      tapHint: "POKE ME",
+      greetings: [
+        "Yo! Welcome to Fr3on's world. I'm watching every move!",
+        "Eyes on you! Feel free to scroll around.",
+      ],
+      scrollNotes: [
+        "Ooh, fast scrolling! Looking for something?",
+        "Check out those full-color builds below!",
+        "Fr3on is 17 and builds wild stuff.",
+        "Don't miss the Roblox Game Tester & QA section!",
+        "Nice mouse moves... I'm tracking every pixel.",
+      ],
+      pokeLines: [
+        "Hey! Why are you poking me?",
+        "Easy there! Don't click too fast...",
+        "Seriously, keep clicking and see what happens!",
+      ],
+      idleJokes: [
+        "Still staring at the screen? Move your mouse!",
+        "I never blink. Just watching you...",
+      ],
+      prankWarn: "Hey! Stop spamming clicks right now!!",
+      prankShot: "I killed you!",
+      prankDeathTitle: "I KILLED YOU",
+      prankDeathSub: "SYSTEM TERMINATED // YOU ARE DEAD",
+      prankJk: "Did you actually believe that?! I'm just kidding with you!",
     },
     localeSwitchNotice: "LOCALE // ENGLISH",
   },
@@ -602,6 +654,40 @@ export const PORTFOLIO_COPY: Record<Locale, LocalizedPortfolioContent> = {
     footer: {
       motto: "كلام أقل. بناء أكثر.",
       copyright: "فرعون © 2026",
+    },
+    guardian: {
+      name: "الحارس 3D",
+      statusWatching: "أراقبك الآن",
+      statusAiming: "تم تحديد الهدف",
+      statusPrank: "بهزر معاك",
+      voiceOn: "الصوت شغال",
+      voiceOff: "صامت",
+      tapHint: "اضغط عليّ",
+      greetings: [
+        "أهلاً بك في موقع فرعون! أنا هنا أراقب كل حركة لك.",
+        "منوّر الموقع! تحرك كما تشاء وأنا أتابعك.",
+      ],
+      scrollNotes: [
+        "سكرول سريع! بتدور على حاجة معينة؟",
+        "شوف المشاريع بالألوان الحقيقية تحت!",
+        "فرعون عنده 17 سنة وبيعمل حاجات جامدة.",
+        "متنساش تشوف قسم اختبار ألعاب روبلوكس QA!",
+        "حركة حلوة بالماوس... عينيا عليك!",
+      ],
+      pokeLines: [
+        "أي! بتضغط عليا ليه؟",
+        "بلاش ضغط كتير ورا بعض أحسنلك...",
+        "لو كملت ضغط بسرعة هتشوف هيحصل إيه!",
+      ],
+      idleJokes: [
+        "إيه روحت فين؟ حرك الشاشة شوية!",
+        "أنا مش برمش... لسه مراقبك!",
+      ],
+      prankWarn: "يا عم بطل ضغط كتير ورا بعض!!",
+      prankShot: "لقد قتلتك!",
+      prankDeathTitle: "لقد قتلتك!",
+      prankDeathSub: "تم القضاء عليك // انتهت اللعبة",
+      prankJk: "أنت صدقت؟ أنا بهزر معاك!",
     },
     localeSwitchNotice: "اللغة // العربية",
   },
