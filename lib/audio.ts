@@ -14,32 +14,32 @@ export interface RacingMediaPair {
 
 export const RACING_MEDIA_PAIRS: RacingMediaPair[] = [
   {
-    id: "night-1",
+    id: "single-coupe",
     audioSrc: "/media/racing-trap-1.mp3",
+    videoSrc: "/media/racing-bg.mp4",
+    posterSrc: "/media/racing-poster.jpg",
+    title: "SOLO COUPE",
+  },
+  {
+    id: "night-1",
+    audioSrc: "/media/racing-trap-2.mp3",
     videoSrc: "/media/racing-bg-night-1.mp4",
     posterSrc: "/media/racing-poster.jpg",
     title: "MIDNIGHT HIGHWAY",
   },
   {
     id: "night-2",
-    audioSrc: "/media/racing-trap-2.mp3",
+    audioSrc: "/media/racing-trap-3.mp3",
     videoSrc: "/media/racing-bg-night-2.mp4",
     posterSrc: "/media/racing-poster.jpg",
-    title: "NEED FOR SPEED",
+    title: "CITY AVENUES",
   },
   {
     id: "night-3",
-    audioSrc: "/media/racing-trap-3.mp3",
+    audioSrc: "/media/racing-trap-4.mp3",
     videoSrc: "/media/racing-bg-night-3.mp4",
     posterSrc: "/media/racing-poster.jpg",
-    title: "THUNDER RUSH",
-  },
-  {
-    id: "night-4",
-    audioSrc: "/media/racing-trap-4.mp3",
-    videoSrc: "/media/racing-bg-night-4.mp4",
-    posterSrc: "/media/racing-poster.jpg",
-    title: "NIGHT DRIFT",
+    title: "INTERSECTION RUSH",
   },
 ]
 
