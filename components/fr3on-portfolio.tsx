@@ -160,7 +160,7 @@ export function Fr3onPortfolio() {
 
   // Track active navigation chapter
   useEffect(() => {
-    const sections = PORTFOLIO_COPY.en.nav
+    const sections = PORTFOLIO_COPY.nav
       .map((c) => document.getElementById(c.id))
       .filter((el): el is HTMLElement => Boolean(el))
     if (!sections.length) return

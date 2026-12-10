@@ -846,7 +846,7 @@ export function Guardian3D({ activeChapter, introDone, onPrankShake }: Guardian3
       headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, targetHeadPitch, 0.15)
       torsoGroup.rotation.y = THREE.MathUtils.lerp(torsoGroup.rotation.y, targetTorsoYaw, 0.1)
 
-      if (prank === "warn" || prank === "shot" || prank === "death") {
+      if (prank === "warn" || prank === "shot") {
         eyeMat.color.setHex(0xff2938)
         eyeMat.emissive.setHex(0xff1e2d)
         coreMat.color.setHex(0xff2938)
