@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import * as THREE from "three"
-import { ChevronDown, ChevronUp, Crosshair, Skull, Volume2, VolumeX } from "lucide-react"
+import { Crosshair, Skull } from "lucide-react"
 import { characterSfx } from "@/lib/character-sfx"
 import { PORTFOLIO_COPY, type Locale } from "@/lib/portfolio-data"
 
@@ -68,8 +68,6 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
   const animResetTimerRef = useRef<number | null>(null)
 
   const [webglFailed, setWebglFailed] = useState(false)
-  const [voiceMuted, setVoiceMuted] = useState(false)
-  const [isMinimized, setIsMinimized] = useState(false)
   const [speechText, setSpeechText] = useState<string | null>(null)
   const [prankPhase, setPrankPhase] = useState<PrankPhase>("idle")
   const [animState, setAnimState] = useState<SentinelAnim>("idle")
@@ -85,7 +83,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     prankTimersRef.current = []
   }, [])
 
-  const showBubble = useCallback((text: string, duration = 4200, speakOut = true) => {
+  const showBubble = useCallback((text: string, duration = 4200, clipKey?: string, forceSpeak = false) => {
     setSpeechText(text)
     if (bubbleTimerRef.current !== null) {
       window.clearTimeout(bubbleTimerRef.current)
@@ -93,10 +91,11 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     bubbleTimerRef.current = window.setTimeout(() => {
       setSpeechText(null)
     }, duration)
-    if (speakOut && hasInteractedRef.current && !voiceMuted) {
-      characterSfx.speak(text, localeRef.current)
+
+    if (forceSpeak || hasInteractedRef.current) {
+      characterSfx.speak(text, localeRef.current, clipKey)
     }
-  }, [voiceMuted])
+  }, [])
 
   const triggerAnim = useCallback((next: SentinelAnim, durationMs = 1700) => {
     animRef.current = next
@@ -125,16 +124,15 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     hasInteractedRef.current = true
     characterSfx.unlock()
 
-    // Phase 1: Warn + draw pistol
-    setIsMinimized(false)
+    // Phase 1: Tactical pistol draw + warning voice
     setPrankPhase("warn")
     prankPhaseRef.current = "warn"
     animRef.current = "aiming"
     setAnimState("aiming")
     characterSfx.playCockGun()
-    showBubble(tRef.current.prankWarn, 2400, true)
+    showBubble(tRef.current.prankWarn, 2400, "prank-warn", true)
 
-    // Phase 2: Fire weapon + muzzle flash + screen shake
+    // Phase 2: Fire weapon + blowback + muzzle flash + screen shake
     const shotId = window.setTimeout(() => {
       setPrankPhase("shot")
       prankPhaseRef.current = "shot"
@@ -145,26 +143,26 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       onPrankShake(true)
       const shakeOffId = window.setTimeout(() => {
         onPrankShake(false)
-      }, 360)
+      }, 380)
       prankTimersRef.current.push(shakeOffId)
     }, 1350)
 
-    // Phase 3: Fake death screen ("لقد قتلتك!" / "I killed you!")
+    // Phase 3: Monochrome + crimson death screen ("لقد قتلتك!" / "I killed you!")
     const deathId = window.setTimeout(() => {
       setPrankPhase("death")
       prankPhaseRef.current = "death"
       characterSfx.playFlatline()
-      showBubble(tRef.current.prankShot, 2800, true)
+      showBubble(tRef.current.prankShot, 2800, "prank-shot", true)
     }, 1820)
 
-    // Phase 4: "Just kidding!" reveal + laughing sentinel
+    // Phase 4: "Just kidding!" reveal + laughing wave
     const jkId = window.setTimeout(() => {
       setPrankPhase("jk")
       prankPhaseRef.current = "jk"
       animRef.current = "laughing"
       setAnimState("laughing")
       characterSfx.playPrankRewind()
-      showBubble(tRef.current.prankJk, 3400, true)
+      showBubble(tRef.current.prankJk, 3400, "prank-jk", true)
     }, 4550)
 
     // Phase 5: Restore site cleanly back to normal
@@ -180,12 +178,12 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         setAnimState("idle")
       }, 1500)
       prankTimersRef.current.push(calmId)
-    }, 7400)
+    }, 7500)
 
     prankTimersRef.current.push(shotId, deathId, jkId, restoreId)
   }, [clearPrankTimers, onPrankShake, showBubble])
 
-  // Global pointer / touch / scroll / rapid-click watcher
+  // Global audio unlock + pointer / touch / scroll / rapid-click tracking
   useEffect(() => {
     const updateLookFromClient = (clientX: number, clientY: number) => {
       const w = Math.max(window.innerWidth, 1)
@@ -225,14 +223,16 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       }
     }
 
-    const onGlobalPointerDown = (e: PointerEvent) => {
+    const unlockFromGesture = () => {
       hasInteractedRef.current = true
       characterSfx.unlock()
+    }
+
+    const onGlobalPointerDown = (e: PointerEvent) => {
+      unlockFromGesture()
       updateLookFromClient(e.clientX, e.clientY)
 
       if (!introDone || prankPhaseRef.current !== "idle") return
-      const target = e.target as HTMLElement | null
-      if (target?.closest("[data-guardian-control]")) return
 
       const now = Date.now()
       const recent = rapidClicksRef.current.filter((ts) => now - ts < 2200)
@@ -247,39 +247,55 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     window.addEventListener("pointermove", onPointerMove, { passive: true })
     window.addEventListener("touchmove", onTouchMove, { passive: true })
     window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("pointerdown", onGlobalPointerDown, { passive: true })
+    window.addEventListener("pointerdown", onGlobalPointerDown, { capture: true, passive: true })
+    window.addEventListener("keydown", unlockFromGesture, { capture: true, passive: true })
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove)
       window.removeEventListener("touchmove", onTouchMove)
       window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("pointerdown", onGlobalPointerDown)
+      window.removeEventListener("pointerdown", onGlobalPointerDown, { capture: true })
+      window.removeEventListener("keydown", unlockFromGesture, { capture: true })
     }
   }, [introDone, triggerGunshotPrank])
 
-  // Initial welcome greeting when intro finishes
+  // Preload key voice clips for active locale + greet after intro ends
+  useEffect(() => {
+    characterSfx.preloadClips(locale, [
+      "greet-0",
+      "greet-1",
+      "poke-0",
+      "poke-1",
+      "poke-2",
+      "prank-warn",
+      "prank-shot",
+      "prank-jk",
+    ])
+  }, [locale])
+
   useEffect(() => {
     if (!introDone) return
     const timer = window.setTimeout(() => {
       const list = tRef.current.greetings
-      const line = list[Math.floor(Math.random() * list.length)] ?? list[0]
-      triggerAnim("wave", 1900)
-      showBubble(line, 4400, false)
-    }, 650)
+      const idx = Math.floor(Math.random() * list.length)
+      const line = list[idx] ?? list[0]
+      triggerAnim("wave", 2000)
+      characterSfx.playServoChirp(580)
+      showBubble(line, 4400, `greet-${idx}`, false)
+    }, 550)
     return () => window.clearTimeout(timer)
   }, [introDone, showBubble, triggerAnim])
 
-  // React to locale switch immediately with fresh localized line
+  // Speak fresh localized greeting on language switch
   useEffect(() => {
     if (!introDone) return
     if (prankPhaseRef.current !== "idle") return
-    const list = t.greetings
-    const line = list[0]
+    const line = t.greetings[0]
     triggerAnim("nod", 1300)
-    showBubble(line, 3600, hasInteractedRef.current && !voiceMuted)
+    showBubble(line, 3800, "greet-0", false)
   }, [locale]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // React to active scroll chapter changes
+  // React to scroll chapter transitions
   useEffect(() => {
     if (!introDone) return
     if (activeChapter === lastChapterRef.current) return
@@ -287,257 +303,512 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     if (prankPhaseRef.current !== "idle") return
 
     const notes = tRef.current.scrollNotes
-    const line = notes[Math.floor(Math.random() * notes.length)]
-    triggerAnim("excited", 1300)
-    if (Math.random() > 0.35) {
-      characterSfx.playServoChirp(Math.random() > 0.5 ? 1.1 : 0.9)
-      showBubble(line, 3600, false)
+    const idx = Math.floor(Math.random() * notes.length)
+    const line = notes[idx] ?? notes[0]
+    triggerAnim("excited", 1350)
+    if (Math.random() > 0.3) {
+      characterSfx.playServoChirp(Math.random() > 0.5 ? 640 : 500)
+      showBubble(line, 3600, `scroll-${idx}`, false)
     }
   }, [activeChapter, introDone, showBubble, triggerAnim])
 
-  // Periodic playful idle banter
+  // Playful idle check-in every ~26s
   useEffect(() => {
     if (!introDone) return
     const interval = window.setInterval(() => {
-      if (prankPhaseRef.current !== "idle") return
-      if (document.hidden) return
+      if (prankPhaseRef.current !== "idle" || document.hidden) return
       const jokes = tRef.current.idleJokes
-      const line = jokes[Math.floor(Math.random() * jokes.length)]
+      const idx = Math.floor(Math.random() * jokes.length)
+      const line = jokes[idx] ?? jokes[0]
       const modes: SentinelAnim[] = ["wave", "scan", "nod", "excited"]
       const mode = modes[Math.floor(Math.random() * modes.length)]
       triggerAnim(mode, 1800)
-      characterSfx.playServoChirp(1)
-      showBubble(line, 4600, hasInteractedRef.current && !voiceMuted)
+      characterSfx.playServoChirp(540)
+      showBubble(line, 4400, `idle-${idx}`, false)
     }, 26000)
     return () => window.clearInterval(interval)
-  }, [introDone, showBubble, triggerAnim, voiceMuted])
+  }, [introDone, showBubble, triggerAnim])
 
-  // Three.js WebGL 3D Cyber-Sentinel Scene
+  // Borderless Lightweight Three.js 3D Cyber-Sentinel + Detailed Heavy Pistol
   useEffect(() => {
+    if (!introDone) return
     const container = mountRef.current
-    if (!container || isMinimized) return
+    if (!container) return
 
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" })
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      })
     } catch {
       setWebglFailed(true)
       return
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    const initW = Math.max(container.clientWidth, 160)
-    const initH = Math.max(container.clientHeight, 180)
-    renderer.setSize(initW, initH)
+    const isMobile = window.innerWidth < 768
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2))
+    renderer.setClearColor(0x000000, 0)
     renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.2
+
+    const initW = Math.max(container.clientWidth, 145)
+    const initH = Math.max(container.clientHeight, 190)
+    renderer.setSize(initW, initH)
     container.innerHTML = ""
     container.appendChild(renderer.domElement)
 
-    const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.1, 30)
-    camera.position.set(0, 0.45, 3.6)
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault()
+      setWebglFailed(true)
+    }
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost)
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.85)
-    scene.add(ambient)
-    const keyLight = new THREE.DirectionalLight(0xf4f4f2, 2.2)
-    keyLight.position.set(2.5, 4, 3.5)
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(37, initW / initH, 0.1, 30)
+    camera.position.set(0, 0.08, 4.75)
+
+    // 3-Point High-Contrast Monochrome Rim Lighting (pops cleanly with zero background card)
+    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.35)
+    scene.add(hemiLight)
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35)
+    keyLight.position.set(2.6, 4.2, 4.0)
     scene.add(keyLight)
-    const rimLight = new THREE.DirectionalLight(0xff2a3c, 1.5)
-    rimLight.position.set(-3, 1.5, -2.5)
-    scene.add(rimLight)
-    const muzzlePointLight = new THREE.PointLight(0xff3844, 0, 7)
+
+    const rimLightLeft = new THREE.DirectionalLight(0xe2e8f0, 2.5)
+    rimLightLeft.position.set(-3.8, 1.8, -3.2)
+    scene.add(rimLightLeft)
+
+    const rimLightRight = new THREE.DirectionalLight(0x94a3b8, 1.8)
+    rimLightRight.position.set(3.8, -0.5, -3.2)
+    scene.add(rimLightRight)
+
+    const muzzlePointLight = new THREE.PointLight(0xff4d36, 0, 8)
     scene.add(muzzlePointLight)
 
-    // Materials
-    const armorDark = new THREE.MeshStandardMaterial({
-      color: 0x121318,
-      metalness: 0.72,
-      roughness: 0.28,
-    })
-    const armorPlate = new THREE.MeshStandardMaterial({
-      color: 0x262934,
-      metalness: 0.8,
+    // Sculpted Monolith Armor Materials
+    const titaniumMat = new THREE.MeshStandardMaterial({
+      color: 0x9aa4b4,
+      metalness: 0.85,
       roughness: 0.22,
     })
-    const trimWhite = new THREE.MeshStandardMaterial({
-      color: 0xeaeae6,
-      metalness: 0.55,
-      roughness: 0.25,
+    const slateArmorMat = new THREE.MeshStandardMaterial({
+      color: 0x313744,
+      metalness: 0.72,
+      roughness: 0.3,
+    })
+    const undersuitMat = new THREE.MeshStandardMaterial({
+      color: 0x191d24,
+      metalness: 0.45,
+      roughness: 0.52,
+    })
+    const chalkTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xf4f4f2,
+      metalness: 0.35,
+      roughness: 0.24,
+    })
+    const visorGlassMat = new THREE.MeshStandardMaterial({
+      color: 0x07090d,
+      metalness: 0.96,
+      roughness: 0.06,
+    })
+    const eyeMat = new THREE.MeshStandardMaterial({
+      color: 0xf4f4f2,
+      emissive: 0xffffff,
+      emissiveIntensity: 2.3,
+      roughness: 0.15,
     })
     const coreMat = new THREE.MeshStandardMaterial({
       color: 0xf4f4f2,
       emissive: 0xffffff,
-      emissiveIntensity: 1.5,
+      emissiveIntensity: 1.8,
+      roughness: 0.15,
+    })
+
+    // High-detail Pistol Materials
+    const gunSlideChromeMat = new THREE.MeshStandardMaterial({
+      color: 0xd3dae4,
+      metalness: 0.92,
+      roughness: 0.15,
+    })
+    const gunFrameMat = new THREE.MeshStandardMaterial({
+      color: 0x20252f,
+      metalness: 0.8,
+      roughness: 0.28,
+    })
+    const gunGripMat = new THREE.MeshStandardMaterial({
+      color: 0x111318,
+      metalness: 0.2,
+      roughness: 0.85,
+    })
+    const gunAccentCrimsonMat = new THREE.MeshStandardMaterial({
+      color: 0xff2938,
+      emissive: 0xff1e2d,
+      emissiveIntensity: 1.7,
       roughness: 0.2,
     })
-    const visorMat = new THREE.MeshStandardMaterial({
-      color: 0x09090b,
-      metalness: 0.9,
-      roughness: 0.1,
-    })
-    const eyeMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: 0xf4f4f2,
+    const tritiumSightMat = new THREE.MeshStandardMaterial({
+      color: 0x4ade80,
+      emissive: 0x22c55e,
       emissiveIntensity: 2.2,
     })
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.18,
-    })
-    const crimsonGunMat = new THREE.MeshStandardMaterial({
-      color: 0xff2b3a,
-      emissive: 0xff1f2d,
-      emissiveIntensity: 1.8,
-    })
     const flashMat = new THREE.MeshBasicMaterial({
-      color: 0xffc864,
+      color: 0xffd084,
       transparent: true,
       opacity: 0.95,
     })
+    const shellBrassMat = new THREE.MeshStandardMaterial({
+      color: 0xe6b84c,
+      metalness: 0.9,
+      roughness: 0.2,
+    })
 
-    // Sentinel Hierarchy
+    // ════════════ SCULPTED SENTINEL RIG ════════════
     const rootGroup = new THREE.Group()
+    rootGroup.position.set(0, -0.05, 0)
     scene.add(rootGroup)
 
-    // Angular floating holographic diamond frame (no circles)
-    const outerDiamond = new THREE.Mesh(new THREE.OctahedronGeometry(1.22, 0), wireMat)
-    outerDiamond.position.set(0, 0.35, -0.5)
-    rootGroup.add(outerDiamond)
-
     const torsoGroup = new THREE.Group()
-    torsoGroup.position.set(0, 0.1, 0)
+    torsoGroup.position.set(0, 0.12, 0)
     rootGroup.add(torsoGroup)
 
-    // Chest armor + shoulders
-    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 0.44), armorDark)
-    torsoGroup.add(torsoMesh)
+    // Sculpted V-taper Chest Armor
+    const chestCore = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.25, 0.54, 8), slateArmorMat)
+    chestCore.scale.set(1, 1, 0.62)
+    torsoGroup.add(chestCore)
 
-    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.48, 0.48), armorPlate)
-    chestPlate.position.set(0, 0.1, 0.02)
-    torsoGroup.add(chestPlate)
+    // Left / Right angled titanium chest plates
+    const pecL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.12), titaniumMat)
+    pecL.position.set(-0.15, 0.08, 0.2)
+    pecL.rotation.set(-0.14, 0.18, 0.08)
+    torsoGroup.add(pecL)
 
-    const corePrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), coreMat)
-    corePrism.position.set(0, 0.12, 0.27)
+    const pecR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.12), titaniumMat)
+    pecR.position.set(0.15, 0.08, 0.2)
+    pecR.rotation.set(-0.14, -0.18, -0.08)
+    torsoGroup.add(pecR)
+
+    // Faceted Reactor Core
+    const reactorBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 6), undersuitMat)
+    reactorBezel.rotation.x = Math.PI / 2
+    reactorBezel.position.set(0, 0.11, 0.23)
+    torsoGroup.add(reactorBezel)
+
+    const corePrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), coreMat)
+    corePrism.position.set(0, 0.11, 0.265)
     torsoGroup.add(corePrism)
 
-    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.38), trimWhite)
-    collar.position.set(0, 0.46, 0)
+    // Tactile Collar + Abdomen + Utility Belt
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.11, 8), chalkTrimMat)
+    collar.scale.set(1, 1, 0.78)
+    collar.position.set(0, 0.3, -0.01)
     torsoGroup.add(collar)
 
-    const leftPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.42), trimWhite)
-    leftPauldron.position.set(-0.5, 0.34, 0)
-    leftPauldron.rotation.z = 0.24
-    torsoGroup.add(leftPauldron)
+    const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.26, 8), undersuitMat)
+    abdomen.scale.set(1, 1, 0.64)
+    abdomen.position.set(0, -0.34, 0)
+    torsoGroup.add(abdomen)
 
-    const rightPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.42), trimWhite)
-    rightPauldron.position.set(0.5, 0.34, 0)
-    rightPauldron.rotation.z = -0.24
-    torsoGroup.add(rightPauldron)
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.11, 0.32), slateArmorMat)
+    belt.position.set(0, -0.46, 0.01)
+    torsoGroup.add(belt)
 
-    // Articulated Head + Tracking Visor
+    const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.05), chalkTrimMat)
+    beltBuckle.position.set(0, -0.46, 0.17)
+    torsoGroup.add(beltBuckle)
+
+    // Dual Layered Shoulder Pauldrons
+    const pauldronL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.22, 6), titaniumMat)
+    pauldronL.position.set(-0.46, 0.21, 0)
+    pauldronL.rotation.z = 0.55
+    torsoGroup.add(pauldronL)
+
+    const pauldronR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.22, 6), titaniumMat)
+    pauldronR.position.set(0.46, 0.21, 0)
+    pauldronR.rotation.z = -0.55
+    torsoGroup.add(pauldronR)
+
+    // Sleek Hovering Legs (Complete Humanoid Silhouette)
+    const hipsGroup = new THREE.Group()
+    hipsGroup.position.set(0, -0.54, 0)
+    torsoGroup.add(hipsGroup)
+
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.18, 6), slateArmorMat)
+    pelvis.scale.set(1, 1, 0.68)
+    hipsGroup.add(pelvis)
+
+    const buildLeg = (side: -1 | 1) => {
+      const leg = new THREE.Group()
+      leg.position.set(side * 0.16, -0.1, 0)
+
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.085, 0.38, 8), slateArmorMat)
+      thigh.position.set(0, -0.2, 0)
+      leg.add(thigh)
+
+      const knee = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.12, 0.14), chalkTrimMat)
+      knee.position.set(0, -0.39, 0.04)
+      leg.add(knee)
+
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.38, 8), titaniumMat)
+      shin.position.set(0, -0.58, -0.01)
+      shin.rotation.x = 0.08
+      leg.add(shin)
+
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.24), slateArmorMat)
+      boot.position.set(0, -0.78, 0.04)
+      leg.add(boot)
+
+      const bootSole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.25), chalkTrimMat)
+      bootSole.position.set(0, -0.84, 0.04)
+      leg.add(bootSole)
+
+      return leg
+    }
+    const leftLegGroup = buildLeg(-1)
+    const rightLegGroup = buildLeg(1)
+    hipsGroup.add(leftLegGroup)
+    hipsGroup.add(rightLegGroup)
+
+    // ════════════ SCULPTED ARMORED HELMET & VISOR ════════════
     const headGroup = new THREE.Group()
-    headGroup.position.set(0, 0.82, 0.03)
+    headGroup.position.set(0, 0.58, 0.02)
     torsoGroup.add(headGroup)
 
-    const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.52, 0.56), armorPlate)
-    headGroup.add(helmet)
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.16, 8), undersuitMat)
+    neck.position.set(0, -0.2, -0.01)
+    headGroup.add(neck)
 
-    const helmetCrest = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.6), trimWhite)
-    helmetCrest.position.set(0, 0.28, -0.02)
+    const helmetShell = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.4, 8), slateArmorMat)
+    helmetShell.position.set(0, 0.02, 0)
+    helmetShell.rotation.y = Math.PI / 8
+    headGroup.add(helmetShell)
+
+    const browArmor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.34), titaniumMat)
+    browArmor.position.set(0, 0.14, 0.09)
+    browArmor.rotation.x = 0.12
+    headGroup.add(browArmor)
+
+    const helmetCrest = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.44), chalkTrimMat)
+    helmetCrest.position.set(0, 0.24, -0.02)
+    helmetCrest.rotation.x = -0.08
     headGroup.add(helmetCrest)
 
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.08), visorMat)
-    visor.position.set(0, 0.02, 0.27)
+    const jawGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.14, 8), titaniumMat)
+    jawGuard.position.set(0, -0.14, 0.06)
+    jawGuard.rotation.y = Math.PI / 8
+    headGroup.add(jawGuard)
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.15, 0.14), visorGlassMat)
+    visor.position.set(0, 0.01, 0.2)
     headGroup.add(visor)
 
-    const eyeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.04), eyeMat)
-    eyeLeft.position.set(-0.12, 0.03, 0.31)
+    const eyeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.042, 0.04), eyeMat)
+    eyeLeft.position.set(-0.095, 0.015, 0.265)
     headGroup.add(eyeLeft)
 
-    const eyeRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.04), eyeMat)
-    eyeRight.position.set(0.12, 0.03, 0.31)
+    const eyeRight = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.042, 0.04), eyeMat)
+    eyeRight.position.set(0.095, 0.015, 0.265)
     headGroup.add(eyeRight)
 
-    const antennaL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.05), trimWhite)
-    antennaL.position.set(-0.32, 0.18, -0.05)
-    antennaL.rotation.z = 0.12
-    headGroup.add(antennaL)
+    // Swept-back Tactical Comms Fins
+    const finL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.11), chalkTrimMat)
+    finL.position.set(-0.27, 0.09, -0.05)
+    finL.rotation.set(-0.45, 0, 0.18)
+    headGroup.add(finL)
 
-    const antennaR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.05), trimWhite)
-    antennaR.position.set(0.32, 0.18, -0.05)
-    antennaR.rotation.z = -0.12
-    headGroup.add(antennaR)
+    const finR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.11), chalkTrimMat)
+    finR.position.set(0.27, 0.09, -0.05)
+    finR.rotation.set(-0.45, 0, -0.18)
+    headGroup.add(finR)
 
-    // Left Arm (for waves & gestures)
+    // ════════════ 2-JOINT ARTICULATED ARMS ════════════
     const leftArmGroup = new THREE.Group()
-    leftArmGroup.position.set(-0.52, 0.26, 0)
+    leftArmGroup.position.set(-0.44, 0.18, 0)
     torsoGroup.add(leftArmGroup)
 
-    const leftUpperArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.2), armorDark)
-    leftUpperArm.position.set(0, -0.22, 0)
+    const leftUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.34, 8), slateArmorMat)
+    leftUpperArm.position.set(0, -0.17, 0)
     leftArmGroup.add(leftUpperArm)
 
-    const leftGauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.24), armorPlate)
-    leftGauntlet.position.set(0, -0.56, 0.04)
-    leftArmGroup.add(leftGauntlet)
+    const leftElbow = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), titaniumMat)
+    leftElbow.position.set(0, -0.35, 0)
+    leftArmGroup.add(leftElbow)
 
-    // Right Arm + Drawable 3D Tactical Pistol
+    const leftForearmGroup = new THREE.Group()
+    leftForearmGroup.position.set(0, -0.36, 0)
+    leftArmGroup.add(leftForearmGroup)
+
+    const leftForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.34, 8), titaniumMat)
+    leftForearm.position.set(0, -0.17, 0)
+    leftForearmGroup.add(leftForearm)
+
+    const leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.13), slateArmorMat)
+    leftHand.position.set(0, -0.38, 0.02)
+    leftForearmGroup.add(leftHand)
+
     const rightArmGroup = new THREE.Group()
-    rightArmGroup.position.set(0.52, 0.26, 0)
+    rightArmGroup.position.set(0.44, 0.18, 0)
     torsoGroup.add(rightArmGroup)
 
-    const rightUpperArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.2), armorDark)
-    rightUpperArm.position.set(0, -0.22, 0)
+    const rightUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.34, 8), slateArmorMat)
+    rightUpperArm.position.set(0, -0.17, 0)
     rightArmGroup.add(rightUpperArm)
 
-    const rightGauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.24), armorPlate)
-    rightGauntlet.position.set(0, -0.56, 0.04)
-    rightArmGroup.add(rightGauntlet)
+    const rightElbow = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), titaniumMat)
+    rightElbow.position.set(0, -0.35, 0)
+    rightArmGroup.add(rightElbow)
 
-    // 3D Tactical Pistol attached to right gauntlet
+    const rightForearmGroup = new THREE.Group()
+    rightForearmGroup.position.set(0, -0.36, 0)
+    rightArmGroup.add(rightForearmGroup)
+
+    const rightForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.34, 8), titaniumMat)
+    rightForearm.position.set(0, -0.17, 0)
+    rightForearmGroup.add(rightForearm)
+
+    const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.13), slateArmorMat)
+    rightHand.position.set(0, -0.38, 0.02)
+    rightForearmGroup.add(rightHand)
+
+    // ════════════ UPGRADED HIGH-DETAIL 3D TACTICAL HEAVY PISTOL (NO LASER LINES!) ════════════
     const pistolGroup = new THREE.Group()
-    pistolGroup.position.set(0, -0.74, 0.28)
+    pistolGroup.position.set(0, -0.43, 0.1)
     pistolGroup.rotation.x = Math.PI / 2
+    pistolGroup.scale.setScalar(1.22)
     pistolGroup.visible = false
-    rightArmGroup.add(pistolGroup)
+    rightForearmGroup.add(pistolGroup)
 
-    const gunSlide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.56), armorPlate)
-    gunSlide.position.set(0, 0.1, 0.15)
-    pistolGroup.add(gunSlide)
+    // Lower receiver / dust cover frame + under-barrel Picatinny rail teeth
+    const dustCover = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.075, 0.44), gunFrameMat)
+    dustCover.position.set(0, 0.06, 0.14)
+    pistolGroup.add(dustCover)
 
-    const gunRail = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.035, 0.46), crimsonGunMat)
-    gunRail.position.set(0, 0.04, 0.14)
-    pistolGroup.add(gunRail)
+    for (let r = 0; r < 3; r++) {
+      const railLug = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.022, 0.04), gunFrameMat)
+      railLug.position.set(0, 0.015, 0.24 + r * 0.055)
+      pistolGroup.add(railLug)
+    }
 
-    const gunGrip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.12), armorDark)
-    gunGrip.position.set(0, -0.05, -0.02)
-    gunGrip.rotation.x = 0.24
-    pistolGroup.add(gunGrip)
+    // Crimson rail inlay strip
+    const frameAccent = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.016, 0.36), gunAccentCrimsonMat)
+    frameAccent.position.set(0, 0.078, 0.14)
+    pistolGroup.add(frameAccent)
 
-    const muzzleFlashMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), flashMat)
-    muzzleFlashMesh.position.set(0, 0.1, 0.52)
-    muzzleFlashMesh.visible = false
-    pistolGroup.add(muzzleFlashMesh)
+    // Angled textured pistol grip + extended tactical magazine basepad
+    const pistolGrip = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.22, 0.11), gunGripMat)
+    pistolGrip.position.set(0, -0.055, -0.04)
+    pistolGrip.rotation.x = 0.28
+    pistolGroup.add(pistolGrip)
 
-    // Crimson laser sight beam forward from gun barrel
-    const laserGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0.1, 0.44),
-      new THREE.Vector3(0, 0.1, 5.2),
-    ])
-    const laserMat = new THREE.LineBasicMaterial({
-      color: 0xff2938,
-      transparent: true,
-      opacity: 0.78,
-    })
-    const laserLine = new THREE.Line(laserGeo, laserMat)
-    pistolGroup.add(laserLine)
+    const magBasepad = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.032, 0.125), gunSlideChromeMat)
+    magBasepad.position.set(0, -0.165, -0.072)
+    magBasepad.rotation.x = 0.28
+    pistolGroup.add(magBasepad)
 
-    // Muzzle burst sparks
+    // Open trigger guard + curved trigger + cocked hammer spur
+    const guardBottom = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.02, 0.12), gunFrameMat)
+    guardBottom.position.set(0, -0.025, 0.065)
+    pistolGroup.add(guardBottom)
+
+    const guardFront = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.07, 0.022), gunFrameMat)
+    guardFront.position.set(0, 0.005, 0.122)
+    guardFront.rotation.x = -0.2
+    pistolGroup.add(guardFront)
+
+    const triggerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.052, 0.022), gunSlideChromeMat)
+    triggerMesh.position.set(0, 0.01, 0.065)
+    triggerMesh.rotation.x = 0.35
+    pistolGroup.add(triggerMesh)
+
+    const hammerSpur = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.045, 0.042), gunFrameMat)
+    hammerSpur.position.set(0, 0.12, -0.095)
+    hammerSpur.rotation.x = -0.55
+    pistolGroup.add(hammerSpur)
+
+    // Reciprocating Brushed Titanium Top Slide (with blowback recoil!)
+    const gunSlideGroup = new THREE.Group()
+    gunSlideGroup.position.set(0, 0.125, 0.15)
+    pistolGroup.add(gunSlideGroup)
+
+    const slideBody = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.088, 0.49), gunSlideChromeMat)
+    gunSlideGroup.add(slideBody)
+
+    const slideCrown = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.022, 0.47), gunSlideChromeMat)
+    slideCrown.position.set(0, 0.052, 0)
+    gunSlideGroup.add(slideCrown)
+
+    // Ejection port cutout block + barrel hood
+    const ejectionPort = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.034, 0.11), gunFrameMat)
+    ejectionPort.position.set(0.014, 0.04, 0.02)
+    gunSlideGroup.add(ejectionPort)
+
+    // Machined rear slide serrations
+    for (let s = 0; s < 5; s++) {
+      const serration = new THREE.Mesh(new THREE.BoxGeometry(0.106, 0.065, 0.012), slateArmorMat)
+      serration.position.set(0, 0, -0.21 + s * 0.024)
+      gunSlideGroup.add(serration)
+    }
+
+    // Tactical Compensator + Hollow Barrel Bore (No protruding lines!)
+    const compBlock = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.105, 0.085), slateArmorMat)
+    compBlock.position.set(0, -0.012, 0.28)
+    gunSlideGroup.add(compBlock)
+
+    const muzzleBore = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.09, 10), gunGripMat)
+    muzzleBore.rotation.x = Math.PI / 2
+    muzzleBore.position.set(0, 0, 0.285)
+    gunSlideGroup.add(muzzleBore)
+
+    // Glowing Tritium Iron Sights (Front & Rear)
+    const rearSightBase = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.028, 0.026), gunFrameMat)
+    rearSightBase.position.set(0, 0.072, -0.215)
+    gunSlideGroup.add(rearSightBase)
+
+    const rearPipL = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.012), tritiumSightMat)
+    rearPipL.position.set(-0.02, 0.076, -0.228)
+    gunSlideGroup.add(rearPipL)
+
+    const rearPipR = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.012), tritiumSightMat)
+    rearPipR.position.set(0.02, 0.076, -0.228)
+    gunSlideGroup.add(rearPipR)
+
+    const frontSightBlade = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.032, 0.03), gunFrameMat)
+    frontSightBlade.position.set(0, 0.072, 0.22)
+    gunSlideGroup.add(frontSightBlade)
+
+    const frontPip = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.014), tritiumSightMat)
+    frontPip.position.set(0, 0.078, 0.204)
+    gunSlideGroup.add(frontPip)
+
+    // Volumetric Multi-Lobe Muzzle Flash (appears ONLY during firing frame)
+    const muzzleFlashGroup = new THREE.Group()
+    muzzleFlashGroup.position.set(0, 0.125, 0.52)
+    muzzleFlashGroup.visible = false
+    pistolGroup.add(muzzleFlashGroup)
+
+    const flashCore = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 6), flashMat)
+    flashCore.rotation.x = Math.PI / 2
+    flashCore.position.set(0, 0, 0.14)
+    muzzleFlashGroup.add(flashCore)
+
+    const flashCrossA = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.045, 0.08), flashMat)
+    muzzleFlashGroup.add(flashCrossA)
+
+    const flashCrossB = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.08), flashMat)
+    muzzleFlashGroup.add(flashCrossB)
+
+    // Ejected golden brass shell casing
+    const shellMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.068, 8), shellBrassMat)
+    shellMesh.visible = false
+    scene.add(shellMesh)
+    const shellVel = { x: 0, y: 0, z: 0, life: 0 }
+
+    // Embers / sparks
     const sparks: BulletSpark[] = []
-    const sparkGeo = new THREE.OctahedronGeometry(0.05, 0)
+    const sparkGeo = new THREE.OctahedronGeometry(0.038, 0)
     for (let i = 0; i < 12; i++) {
       const m = new THREE.Mesh(sparkGeo, flashMat)
       m.visible = false
@@ -548,7 +819,7 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     const handleResize = () => {
       if (!container) return
       const w = Math.max(container.clientWidth, 140)
-      const h = Math.max(container.clientHeight, 160)
+      const h = Math.max(container.clientHeight, 180)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
       renderer.setSize(w, h)
@@ -559,10 +830,13 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
 
     let rafId = 0
     let lastBurstHandled = 0
+    let slideBlowback = 0
     const clock = new THREE.Clock()
 
     const animate = () => {
       rafId = window.requestAnimationFrame(animate)
+      if (document.hidden || prankPhaseRef.current === "death") return
+
       const elapsed = clock.getElapsedTime()
       const mode = animRef.current
       const prank = prankPhaseRef.current
@@ -571,56 +845,59 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
       const scrollImpulse = scrollPulseRef.current
       scrollPulseRef.current *= 0.88
 
-      // Subtle floating hover + scroll tilt
-      rootGroup.position.y = Math.sin(elapsed * 2.1) * 0.065 + (mode === "excited" ? Math.abs(Math.sin(elapsed * 10)) * 0.11 : 0)
-      outerDiamond.rotation.y = elapsed * (prank === "warn" || prank === "shot" ? 2.4 : 0.65)
-      outerDiamond.rotation.x = Math.sin(elapsed * 0.9) * 0.4
+      // Smooth zero-gravity tactical hover
+      rootGroup.position.y =
+        -0.04 +
+        Math.sin(elapsed * 2.15) * 0.06 +
+        (mode === "excited" ? Math.abs(Math.sin(elapsed * 10)) * 0.1 : 0) +
+        (mode === "laughing" ? Math.abs(Math.sin(elapsed * 14)) * 0.09 : 0)
 
-      // Head + Torso continuous mouse/touch/scroll tracking
-      let targetHeadYaw = lookX * 0.56
-      let targetHeadPitch = -lookY * 0.34 + scrollImpulse * 0.3
-      const targetTorsoYaw = lookX * 0.24
+      // Subtle leg hover sway
+      leftLegGroup.rotation.x = Math.sin(elapsed * 2.15 + 0.5) * 0.07
+      rightLegGroup.rotation.x = Math.sin(elapsed * 2.15 + 1.2) * 0.07
+
+      // Head + Torso cursor/touch/scroll tracking
+      let targetHeadYaw = lookX * 0.54
+      let targetHeadPitch = -lookY * 0.3 + scrollImpulse * 0.28
+      let targetTorsoYaw = lookX * 0.24
 
       if (mode === "scan") {
-        targetHeadYaw = Math.sin(elapsed * 5.2) * 0.6
+        targetHeadYaw = Math.sin(elapsed * 5.2) * 0.58
       } else if (mode === "nod") {
-        targetHeadPitch += Math.sin(elapsed * 8.5) * 0.24
+        targetHeadPitch += Math.sin(elapsed * 8.5) * 0.22
       } else if (mode === "laughing") {
-        targetHeadPitch = -0.32 + Math.sin(elapsed * 16) * 0.14
-        targetHeadYaw = Math.sin(elapsed * 6) * 0.22
-        rootGroup.position.y += Math.abs(Math.sin(elapsed * 14)) * 0.08
-      } else if (mode === "aiming" || mode === "shooting") {
-        targetHeadYaw = lookX * 0.28
-        targetHeadPitch = -lookY * 0.2
+        targetHeadPitch = -0.3 + Math.sin(elapsed * 16) * 0.14
+        targetHeadYaw = Math.sin(elapsed * 6) * 0.24
+      } else if (mode === "aiming" || mode === "shooting" || prank === "warn" || prank === "shot") {
+        // Athletic 3/4 combat stance so the pistol profile is clearly readable in 3D
+        targetTorsoYaw = -0.26 + lookX * 0.16
+        targetHeadYaw = 0.26 + lookX * 0.28
+        targetHeadPitch = -lookY * 0.18
       }
 
-      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, targetHeadYaw, 0.14)
-      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, targetHeadPitch, 0.14)
-      torsoGroup.rotation.y = THREE.MathUtils.lerp(torsoGroup.rotation.y, targetTorsoYaw, 0.08)
+      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, targetHeadYaw, 0.15)
+      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, targetHeadPitch, 0.15)
+      torsoGroup.rotation.y = THREE.MathUtils.lerp(torsoGroup.rotation.y, targetTorsoYaw, 0.1)
 
-      // Expressive digital eyes & core glow colors
+      // Optic Eyes & Core Glow matching FR3ON Monochrome/Crimson palette
       if (prank === "warn" || prank === "shot" || prank === "death") {
         eyeMat.color.setHex(0xff2938)
         eyeMat.emissive.setHex(0xff1e2d)
         coreMat.color.setHex(0xff2938)
         coreMat.emissive.setHex(0xff1e2d)
-        eyeLeft.scale.y = 0.62
-        eyeRight.scale.y = 0.62
-        eyeLeft.rotation.z = -0.22
-        eyeRight.rotation.z = 0.22
-        wireMat.color.setHex(0xff2938)
-        wireMat.opacity = 0.42
+        eyeLeft.scale.y = 0.65
+        eyeRight.scale.y = 0.65
+        eyeLeft.rotation.z = -0.24
+        eyeRight.rotation.z = 0.24
       } else if (prank === "jk" || mode === "laughing") {
-        eyeMat.color.setHex(0x67e8f9)
-        eyeMat.emissive.setHex(0x22d3ee)
-        coreMat.color.setHex(0x67e8f9)
-        coreMat.emissive.setHex(0x22d3ee)
-        eyeLeft.scale.y = 0.55
-        eyeRight.scale.y = 0.55
-        eyeLeft.rotation.z = 0.35
-        eyeRight.rotation.z = -0.35
-        wireMat.color.setHex(0xf4f4f2)
-        wireMat.opacity = 0.26
+        eyeMat.color.setHex(0xffffff)
+        eyeMat.emissive.setHex(0xffffff)
+        coreMat.color.setHex(0xf4f4f2)
+        coreMat.emissive.setHex(0xffffff)
+        eyeLeft.scale.y = 0.58
+        eyeRight.scale.y = 0.58
+        eyeLeft.rotation.z = 0.34
+        eyeRight.rotation.z = -0.34
       } else {
         eyeMat.color.setHex(0xf4f4f2)
         eyeMat.emissive.setHex(0xffffff)
@@ -631,63 +908,86 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         eyeRight.scale.y = THREE.MathUtils.lerp(eyeRight.scale.y, blink, 0.35)
         eyeLeft.rotation.z = THREE.MathUtils.lerp(eyeLeft.rotation.z, 0, 0.2)
         eyeRight.rotation.z = THREE.MathUtils.lerp(eyeRight.rotation.z, 0, 0.2)
-        wireMat.color.setHex(0xffffff)
-        wireMat.opacity = 0.16
       }
 
       corePrism.rotation.y = elapsed * 1.9
-      corePrism.rotation.x = elapsed * 1.2
+      corePrism.rotation.x = elapsed * 1.15
 
-      // Left arm choreography
-      let targetLeftZ = -0.14 + Math.sin(elapsed * 2) * 0.05
-      let targetLeftX = 0
+      // 2-Joint Left Arm Pose
+      let targetLeftZ = -0.14 + Math.sin(elapsed * 2) * 0.04
+      let targetLeftX = 0.05
+      let targetLeftForeX = -0.25
+
       if (mode === "wave") {
-        targetLeftZ = -2.35 + Math.sin(elapsed * 9) * 0.42
-        targetLeftX = 0.25
+        targetLeftZ = -2.25 + Math.sin(elapsed * 9) * 0.36
+        targetLeftX = 0.2
+        targetLeftForeX = -0.35
       } else if (mode === "excited" || mode === "laughing") {
-        targetLeftZ = -0.95 + Math.sin(elapsed * 12) * 0.25
-      } else if (mode === "aiming" || mode === "shooting") {
+        targetLeftZ = -0.88 + Math.sin(elapsed * 12) * 0.24
+        targetLeftForeX = -0.55
+      } else if (mode === "aiming" || mode === "shooting" || prank === "warn" || prank === "shot") {
         targetLeftZ = -0.42
-        targetLeftX = 0.3
+        targetLeftX = -0.45
+        targetLeftForeX = -0.75
       }
-      leftArmGroup.rotation.z = THREE.MathUtils.lerp(leftArmGroup.rotation.z, targetLeftZ, 0.15)
-      leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, targetLeftX, 0.15)
+      leftArmGroup.rotation.z = THREE.MathUtils.lerp(leftArmGroup.rotation.z, targetLeftZ, 0.16)
+      leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, targetLeftX, 0.16)
+      leftForearmGroup.rotation.x = THREE.MathUtils.lerp(leftForearmGroup.rotation.x, targetLeftForeX, 0.16)
 
-      // Right arm & 3D Pistol aiming / firing
+      // 2-Joint Right Arm & Detailed Pistol Pose
       const showPistol = mode === "aiming" || mode === "shooting" || prank === "warn" || prank === "shot"
       pistolGroup.visible = showPistol
 
-      let targetRightX = Math.sin(elapsed * 1.8) * 0.06
-      let targetRightZ = 0.14 + Math.sin(elapsed * 2) * 0.05
+      let targetRightX = 0.05 + Math.sin(elapsed * 1.8) * 0.05
       let targetRightY = 0
+      let targetRightZ = 0.14 + Math.sin(elapsed * 2) * 0.04
+      let targetRightForeX = -0.28
 
       if (showPistol) {
-        // Point directly toward camera / visitor cursor
-        targetRightX = -Math.PI / 2 - lookY * 0.25
-        targetRightY = lookX * 0.35
-        targetRightZ = 0.08
+        // Point forward in crisp 3/4 tactical silhouette toward cursor/viewer
+        targetRightX = -1.18 - lookY * 0.24
+        targetRightY = -0.2 + lookX * 0.26
+        targetRightZ = 0.12
+        targetRightForeX = -0.35
       } else if (mode === "excited") {
-        targetRightZ = 0.9 + Math.sin(elapsed * 12) * 0.25
+        targetRightZ = 0.85 + Math.sin(elapsed * 12) * 0.24
+        targetRightForeX = -0.45
       } else if (mode === "laughing") {
-        targetRightZ = 0.65 + Math.cos(elapsed * 12) * 0.3
-        targetRightX = -0.4
+        targetRightZ = 0.62 + Math.cos(elapsed * 12) * 0.28
+        targetRightX = -0.35
+        targetRightForeX = -0.55
       }
 
-      rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, targetRightX, 0.2)
-      rightArmGroup.rotation.y = THREE.MathUtils.lerp(rightArmGroup.rotation.y, targetRightY, 0.2)
-      rightArmGroup.rotation.z = THREE.MathUtils.lerp(rightArmGroup.rotation.z, targetRightZ, 0.2)
+      rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, targetRightX, 0.22)
+      rightArmGroup.rotation.y = THREE.MathUtils.lerp(rightArmGroup.rotation.y, targetRightY, 0.22)
+      rightArmGroup.rotation.z = THREE.MathUtils.lerp(rightArmGroup.rotation.z, targetRightZ, 0.22)
+      rightForearmGroup.rotation.x = THREE.MathUtils.lerp(rightForearmGroup.rotation.x, targetRightForeX, 0.22)
 
-      // Spawn spark burst on newly triggered shot
+      // Firing Burst: Recoil + Slide Blowback + Brass Ejection + Sparks
       const burstAt = shotBurstAtRef.current
       if (burstAt > 0 && burstAt !== lastBurstHandled) {
         lastBurstHandled = burstAt
-        rightArmGroup.rotation.x -= 0.55 // recoil kick
+        rightArmGroup.rotation.x -= 0.42
+        slideBlowback = -0.15
+
         const worldMuzzle = new THREE.Vector3()
-        muzzleFlashMesh.getWorldPosition(worldMuzzle)
+        muzzleFlashGroup.getWorldPosition(worldMuzzle)
         muzzlePointLight.position.copy(worldMuzzle)
-        muzzlePointLight.intensity = 9
-        muzzleFlashMesh.visible = true
-        muzzleFlashMesh.scale.set(1.6, 1.6, 1.6)
+        muzzlePointLight.intensity = 10
+        muzzleFlashGroup.visible = true
+        muzzleFlashGroup.scale.setScalar(1.35)
+        muzzleFlashGroup.rotation.z = Math.random() * Math.PI
+
+        // Eject brass shell from ejection port
+        const portWorld = new THREE.Vector3()
+        ejectionPort.getWorldPosition(portWorld)
+        shellMesh.position.copy(portWorld)
+        shellMesh.visible = true
+        shellVel.x = 0.055 + Math.random() * 0.03
+        shellVel.y = 0.095
+        shellVel.z = -0.02
+        shellVel.life = 1
+
         for (const s of sparks) {
           s.mesh.position.copy(worldMuzzle)
           s.mesh.visible = true
@@ -698,12 +998,28 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         }
       }
 
-      // Fade muzzle flash and update sparks
+      // Recover pistol slide blowback
+      slideBlowback = THREE.MathUtils.lerp(slideBlowback, 0, 0.25)
+      gunSlideGroup.position.z = 0.15 + slideBlowback
+
       if (muzzlePointLight.intensity > 0.05) {
-        muzzlePointLight.intensity *= 0.8
-        muzzleFlashMesh.scale.multiplyScalar(0.84)
-        if (muzzlePointLight.intensity < 0.2) {
-          muzzleFlashMesh.visible = false
+        muzzlePointLight.intensity *= 0.78
+        muzzleFlashGroup.scale.multiplyScalar(0.84)
+        if (muzzlePointLight.intensity < 0.25) {
+          muzzleFlashGroup.visible = false
+        }
+      }
+
+      if (shellVel.life > 0) {
+        shellMesh.position.x += shellVel.x
+        shellMesh.position.y += shellVel.y
+        shellMesh.position.z += shellVel.z
+        shellMesh.rotation.x += 0.35
+        shellMesh.rotation.z += 0.28
+        shellVel.y -= 0.007
+        shellVel.life -= 0.035
+        if (shellVel.life <= 0) {
+          shellMesh.visible = false
         }
       }
 
@@ -729,9 +1045,20 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     return () => {
       window.cancelAnimationFrame(rafId)
       observer.disconnect()
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost)
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry.dispose()
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose())
+          } else {
+            obj.material.dispose()
+          }
+        }
+      })
       renderer.dispose()
     }
-  }, [isMinimized])
+  }, [introDone])
 
   useEffect(() => {
     return () => {
@@ -749,13 +1076,14 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     if (prankPhase !== "idle") return
 
     const lines = t.pokeLines
-    const line = lines[Math.floor(Math.random() * lines.length)]
+    const idx = Math.floor(Math.random() * lines.length)
+    const line = lines[idx] ?? lines[0]
     const modes: SentinelAnim[] = ["wave", "nod", "scan", "excited"]
     const mode = modes[Math.floor(Math.random() * modes.length)]
 
-    characterSfx.playServoChirp(mode === "excited" ? 1.25 : 0.95)
+    characterSfx.playServoChirp(mode === "excited" ? 680 : 540)
     triggerAnim(mode, 1600)
-    showBubble(line, 3800, !voiceMuted)
+    showBubble(line, 3800, `poke-${idx}`, true)
 
     const now = Date.now()
     const recent = rapidClicksRef.current.filter((ts) => now - ts < 2200)
@@ -764,67 +1092,44 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
     }
   }
 
-  const toggleVoice = () => {
-    hasInteractedRef.current = true
-    characterSfx.unlock()
-    const nextMuted = !voiceMuted
-    setVoiceMuted(nextMuted)
-    characterSfx.voiceEnabled = !nextMuted
-    if (!nextMuted) {
-      characterSfx.playServoChirp(1.15)
-    }
-  }
-
-  const dockSideClass = isRtl ? "left-3 sm:left-5" : "right-3 sm:right-5"
-  const statusLabel =
-    prankPhase === "warn" || prankPhase === "shot"
-      ? t.statusAiming
-      : prankPhase === "death" || prankPhase === "jk"
-        ? t.statusPrank
-        : t.statusWatching
+  const dockSideClass = isRtl ? "left-2 sm:left-5" : "right-2 sm:right-5"
+  const accentEdgeClass = isRtl ? "border-r-2 border-r-[#f4f4f2]" : "border-l-2 border-l-[#f4f4f2]"
 
   return (
     <>
-      {/* ══════════════════════ FULL-SCREEN MUZZLE FLASH & DEATH PRANK OVERLAYS ══════════════════════ */}
+      {/* ══════════════════════ IMPACT FRACTURE FLASH (GUNSHOT FRAME) ══════════════════════ */}
       {prankPhase === "shot" && (
         <div
-          className="pointer-events-none fixed inset-0 z-[10002] flex items-center justify-center bg-red-600/35 backdrop-brightness-150"
+          className="pointer-events-none fixed inset-0 z-[10002] flex items-center justify-center bg-red-700/30 backdrop-contrast-150"
           aria-hidden="true"
         >
-          <svg
-            viewBox="0 0 800 600"
-            className="h-full w-full opacity-90"
-            preserveAspectRatio="none"
-          >
-            <g stroke="#ffffff" strokeWidth="2.5" fill="none">
-              <path d="M400 300 L140 80 M400 300 L70 320 M400 300 L180 540 M400 300 L660 90 M400 300 L730 340 M400 300 L600 540 M250 185 L290 120 M540 210 L615 240" />
+          <svg viewBox="0 0 800 600" className="h-full w-full opacity-95" preserveAspectRatio="none">
+            <g stroke="#f4f4f2" strokeWidth="2.2" fill="none">
+              <path d="M400 300 L120 60 M400 300 L40 310 M400 300 L165 555 M400 300 L680 75 M400 300 L760 330 M400 300 L620 560 M240 175 L285 110 M545 205 L625 235" />
             </g>
-            <polygon points="400,260 416,292 448,300 416,308 400,340 384,308 352,300 384,292" fill="#fff59d" />
+            <polygon points="400,278 408,295 426,300 408,305 400,322 392,305 374,300 392,295" fill="#ff2938" />
           </svg>
         </div>
       )}
 
+      {/* ══════════════════════ DEATH PRANK OVERLAY (FR3ON MONOLITH THEME) ══════════════════════ */}
       {prankPhase === "death" && (
-        <div
-          className="prank-death-overlay"
-          dir={isRtl ? "rtl" : "ltr"}
-          role="alert"
-        >
-          <div className="mx-4 max-w-xl border border-red-500/70 bg-black/95 p-6 text-center shadow-[0_0_90px_rgba(255,30,45,0.45)] sm:p-10">
+        <div className="prank-death-overlay glitch-crt" dir={isRtl ? "rtl" : "ltr"} role="alert">
+          <div className="mx-4 w-full max-w-xl border border-red-500/80 bg-[#050505]/96 p-7 text-center shadow-[0_0_90px_rgba(255,30,45,0.42)] sm:p-10">
             <div className="mb-4 flex items-center justify-center gap-3 text-red-500">
-              <Skull className="h-9 w-9 animate-pulse" />
-              <Crosshair className="h-7 w-7 animate-spin" />
+              <Skull className="h-8 w-8 animate-pulse" />
+              <span className="h-px w-8 bg-red-500/50" />
+              <Crosshair className="h-6 w-6 animate-spin" />
             </div>
-            <p className="font-mono text-[11px] tracking-[0.28em] text-red-400 uppercase">
-              {t.prankDeathTitle}
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
-              {t.prankShot}
-            </h2>
-            <p className="mt-3 text-sm text-neutral-300 sm:text-base">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-red-400 uppercase">
               {t.prankDeathSub}
             </p>
-            {/* ECG flatline */}
+            <h2
+              className="font-display glitch-title mt-3 text-3xl font-extrabold tracking-tight text-[#f4f4f2] uppercase sm:text-5xl"
+              data-text={t.prankDeathTitle}
+            >
+              {t.prankDeathTitle}
+            </h2>
             <svg viewBox="0 0 320 44" className="mx-auto mt-6 h-10 w-64 text-red-500">
               <polyline
                 fill="none"
@@ -837,131 +1142,74 @@ export function Guardian3D({ locale, activeChapter, introDone, onPrankShake }: G
         </div>
       )}
 
+      {/* ══════════════════════ JK RESTORE OVERLAY (FR3ON MONOCHROME EDITORIAL) ══════════════════════ */}
       {prankPhase === "jk" && (
-        <div
-          className="prank-jk-overlay"
-          dir={isRtl ? "rtl" : "ltr"}
-          role="status"
-        >
-          <div className="mx-4 max-w-xl border border-cyan-400/70 bg-[#05080d]/95 p-6 text-center shadow-[0_0_90px_rgba(34,211,238,0.35)] sm:p-10">
-            <p className="font-mono text-[11px] tracking-[0.26em] text-cyan-300 uppercase">
-              {t.name} {"// JK.EXE"}
-            </p>
-            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
+        <div className="prank-jk-overlay glitch-crt" dir={isRtl ? "rtl" : "ltr"} role="status">
+          <div className="mx-4 w-full max-w-xl border border-white/60 bg-[#050505]/96 p-7 text-center shadow-[0_0_80px_rgba(244,244,242,0.22)] sm:p-10">
+            <span className="inline-block bg-[#f4f4f2] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.24em] text-[#050505] uppercase">
+              {t.name} {"// "} {t.statusPrank}
+            </span>
+            <h2
+              className="font-display glitch-title mt-4 text-2xl font-extrabold tracking-tight text-[#f4f4f2] uppercase sm:text-4xl"
+              data-text={t.prankJk}
+            >
               {t.prankJk}
             </h2>
-            <div className="mx-auto mt-5 h-[2px] w-40 bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+            <div className="mx-auto mt-6 h-[1px] w-44 bg-gradient-to-r from-transparent via-[#f4f4f2] to-transparent" />
           </div>
         </div>
       )}
 
-      {/* ══════════════════════ INTERACTIVE 3D SENTINEL WIDGET DOCK ══════════════════════ */}
+      {/* ══════════════════════ BORDERLESS FLOATING 3D SENTINEL (NO BOX / NO BG) ══════════════════════ */}
       {introDone && (
         <div
           dir={isRtl ? "rtl" : "ltr"}
-          className={`fixed bottom-3 ${dockSideClass} z-[9960] flex flex-col items-end gap-2 sm:bottom-5`}
+          className={`pointer-events-none fixed bottom-1 ${dockSideClass} z-[9960] flex flex-col items-end gap-1 select-none sm:bottom-3`}
         >
-          {/* Speech Bubble */}
-          {speechText && !isMinimized && (
+          {/* Sleek Monochrome Editorial Speech Bubble */}
+          {speechText && (
             <div
-              className={`max-w-[235px] border bg-[#07080c]/92 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-md transition-all sm:max-w-[270px] sm:text-[13px] ${
+              className={`glitch-swap-in max-w-[230px] border bg-[#050505]/92 px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-md sm:max-w-[275px] sm:text-[13px] ${
                 prankPhase === "warn" || prankPhase === "shot"
-                  ? "border-red-500/80 text-red-200 shadow-[0_0_24px_rgba(255,30,45,0.35)]"
-                  : prankPhase === "jk"
-                    ? "border-cyan-400/80 text-cyan-100 shadow-[0_0_24px_rgba(34,211,238,0.28)]"
-                    : "border-white/25 text-neutral-100 shadow-[0_12px_32px_rgba(0,0,0,0.75)]"
+                  ? "border-red-500/80 text-red-100 shadow-[0_12px_36px_rgba(255,30,45,0.28)]"
+                  : `border-white/25 ${accentEdgeClass} text-[#f4f4f2] shadow-[0_14px_38px_rgba(0,0,0,0.85)]`
               }`}
             >
-              <p className="mb-1 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">
-                {t.name} {"// "}
-                {ANIM_LABELS[locale][animState]}
-              </p>
-              <p>{speechText}</p>
+              <div className="mb-1 flex items-center gap-2 font-mono text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
+                <span
+                  className={`inline-block h-1.5 w-1.5 shrink-0 ${
+                    prankPhase === "warn" || prankPhase === "shot"
+                      ? "animate-ping bg-red-500"
+                      : "bg-[#f4f4f2]"
+                  }`}
+                />
+                <span>
+                  {t.name} {"// "}
+                  {ANIM_LABELS[locale][animState]}
+                </span>
+              </div>
+              <p className="font-medium tracking-tight">{speechText}</p>
             </div>
           )}
 
-          {/* 3D Sentinel Frame (angular, non-circular) */}
-          <div
-            className={`border bg-[#06070a]/85 backdrop-blur-md transition-all duration-300 ${
-              prankPhase === "warn" || prankPhase === "shot"
-                ? "border-red-500/80 shadow-[0_0_30px_rgba(255,30,45,0.32)]"
-                : "border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.8)]"
-            } ${isMinimized ? "w-auto" : "w-[164px] sm:w-[208px]"}`}
+          {/* Direct Borderless Clickable 3D Figure (Zero card background, zero wires) */}
+          <button
+            type="button"
+            onClick={handleCharacterPoke}
+            aria-label={t.tapHint}
+            className="pointer-events-auto block cursor-pointer border-0 bg-transparent p-0 focus:outline-none"
           >
-            {/* Header Controls */}
-            <div className="flex items-center justify-between gap-2 border-b border-white/15 px-2.5 py-1.5">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span
-                  className={`inline-block h-2 w-2 shrink-0 ${
-                    prankPhase === "warn" || prankPhase === "shot"
-                      ? "animate-ping bg-red-500"
-                      : prankPhase === "jk"
-                        ? "bg-cyan-400"
-                        : "bg-emerald-400"
-                  }`}
-                />
-                <span className="truncate font-mono text-[9px] tracking-[0.14em] text-neutral-300 uppercase">
-                  {statusLabel}
-                </span>
+            {webglFailed ? (
+              <div className="flex h-[175px] w-[140px] items-center justify-center sm:h-[220px] sm:w-[175px]">
+                <Crosshair className="h-9 w-9 text-[#f4f4f2]/85" />
               </div>
-
-              <div className="flex items-center gap-1" data-guardian-control="true">
-                <button
-                  type="button"
-                  onClick={toggleVoice}
-                  title={voiceMuted ? t.voiceOff : t.voiceOn}
-                  aria-label={voiceMuted ? t.voiceOff : t.voiceOn}
-                  className="border border-white/15 p-1 text-neutral-300 transition hover:border-white/50 hover:text-white"
-                >
-                  {voiceMuted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsMinimized((prev) => !prev)}
-                  aria-label={isMinimized ? "Expand 3D guardian" : "Minimize 3D guardian"}
-                  className="border border-white/15 p-1 text-neutral-300 transition hover:border-white/50 hover:text-white"
-                >
-                  {isMinimized ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                </button>
-              </div>
-            </div>
-
-            {/* 3D Canvas Viewport */}
-            {!isMinimized && (
-              <div className="relative">
-                {/* Corner HUD brackets (sharp geometry, zero circles) */}
-                <span className="pointer-events-none absolute top-1.5 left-1.5 z-10 h-2.5 w-2.5 border-t border-l border-white/40" />
-                <span className="pointer-events-none absolute top-1.5 right-1.5 z-10 h-2.5 w-2.5 border-t border-r border-white/40" />
-                <span className="pointer-events-none absolute bottom-6 left-1.5 z-10 h-2.5 w-2.5 border-b border-l border-white/40" />
-                <span className="pointer-events-none absolute right-1.5 bottom-6 z-10 h-2.5 w-2.5 border-r border-b border-white/40" />
-
-                <button
-                  type="button"
-                  onClick={handleCharacterPoke}
-                  aria-label={t.tapHint}
-                  className="block w-full cursor-pointer focus:outline-none"
-                >
-                  {webglFailed ? (
-                    <div className="flex h-[170px] w-full flex-col items-center justify-center gap-2 bg-[#0a0b10] sm:h-[210px]">
-                      <Crosshair className="h-8 w-8 text-white/80" />
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-                        {t.name}
-                      </span>
-                    </div>
-                  ) : (
-                    <div
-                      ref={mountRef}
-                      className="h-[170px] w-full sm:h-[210px]"
-                    />
-                  )}
-                </button>
-
-                <div className="border-t border-white/10 px-2 py-1 text-center font-mono text-[8.5px] tracking-[0.12em] text-neutral-400 uppercase sm:text-[9px]">
-                  {t.tapHint}
-                </div>
-              </div>
+            ) : (
+              <div
+                ref={mountRef}
+                className="h-[195px] w-[150px] bg-transparent sm:h-[260px] sm:w-[195px]"
+              />
             )}
-          </div>
+          </button>
         </div>
       )}
     </>

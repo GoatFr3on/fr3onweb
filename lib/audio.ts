@@ -10,7 +10,9 @@ class RacingAudioManager {
 
   public isPlaying = false
   public autoplayBlocked = false
-  public volume = 0.35
+  public volume = 0.14
+  private ducked = false
+  private duckFactor = 0.3
 
   private listeners: Set<() => void> = new Set()
 
@@ -112,6 +114,14 @@ class RacingAudioManager {
       this.pause()
     } else {
       void this.play()
+    }
+  }
+
+  /** Temporarily dip music volume while the 3D character speaks or fires */
+  public setDucked(ducked: boolean) {
+    this.ducked = ducked
+    if (this.audio) {
+      this.audio.volume = this.ducked ? this.volume * this.duckFactor : this.volume
     }
   }
 

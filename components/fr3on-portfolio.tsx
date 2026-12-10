@@ -22,8 +22,13 @@ import {
 } from "lucide-react"
 import { racingAudio } from "@/lib/audio"
 import { FR3ON_IDENTITY, PORTFOLIO_COPY, TECH_CATEGORIES, type Locale } from "@/lib/portfolio-data"
+import dynamic from "next/dynamic"
 import { TikTokIcon } from "@/components/tiktok-icon"
-import { Guardian3D } from "@/components/guardian-3d"
+
+const Guardian3D = dynamic(
+  () => import("@/components/guardian-3d").then((m) => m.Guardian3D),
+  { ssr: false }
+)
 
 const LOCALE_STORAGE_KEY = "fr3on_locale"
 
